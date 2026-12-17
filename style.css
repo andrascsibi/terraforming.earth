@@ -1,0 +1,155 @@
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0;
+  background-image: url(bg.jpg);
+  background-repeat: repeat;
+  background-position: 50% 0;
+}
+
+.stuff {
+  width: 960px;
+  margin: 0 auto;
+  background: white;
+}
+
+@media only screen and (max-width: 960px) {
+  .stuff {
+    width: 100%;
+  }
+}
+
+
+h1,h2,h3,h4,ul,ol,p,dl,table {
+  margin-left: 5vw;
+  margin-right: 5vw;
+}
+table td {
+  padding-right: 10px;
+}
+h1,h2,h3,h4,.btn {
+  font-family: 'Changa', sans-serif;
+  font-weight: bold;
+  line-height:1.2em;
+}
+h1 {
+  color: rgba(0,0,0,0.95);
+  font-size:48px;
+}
+h2 {
+  color: rgba(0,0,0,0.9);
+  font-size: 32px;
+}
+p,li,dd,input,label {
+  color: rgba(0,0,0,0.8);
+  text-align:left;
+  font-size: 18px;
+  line-height: 1.2em;
+}
+img.hero {
+  width:100%;
+}
+dt {
+  color: rgba(0,0,0,0.9);
+}
+.btn {
+  background-color: #4ccae3;
+  border: none;
+  color: white;
+  padding: 15px 32px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+}
+.twocol {
+
+  width:400px;
+  display:inline-block;
+  vertical-align: bottom;
+}
+video {
+}
+a {
+  color: #4ccae3;
+}
+ol, ul {
+  padding-left:0;
+}
+em {
+  color: rgba(0,0,0,0.9);
+}
+strong {
+  color: rgba(0,0,0,0.95);
+}
+.fact-sheet li {
+  padding-bottom:1em;
+}
+.cta-press {
+  margin: 0 -40px;
+
+}
+.cta-press p {
+  background-color: #4ccae3;
+  font-size: 32px;
+  padding: 30px;
+  color: rgba(255,255,255,0.8);
+}
+.cta-press strong {
+  color: rgba(255,255,255,0.95);
+}
+.copyright {
+  padding: 20px 0 10px 0;
+}
+.copyright p {
+  margin:0;
+  font-size: 14px;
+}
+.centered {
+  text-align: center;
+}
+.download-link {
+  font-size: 32px;
+}
+.intro p {
+  font-size: 24px;
+}
+.signup-form {
+  margin: 20px;
+}
+
+.signup-form label {
+  font-size: 24px;
+}
+.signup-form input {
+  font-size: 24px;
+  width: 256px;
+}
+.signup-btn {
+  font-size: 32px;
+}
+
+.highscore-explanation {
+  font-size: 0.7em;
+  color: rgba(0,0,0,0.4);
+}
+
+.screenshots {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.thumbnail {
+  flex: 1 0 21%; /* explanation below */
+  margin: 5px;
+  width: 200px;
+}
+
+.panel {
+  width: 450px;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.username {
+  width:110px;
+  display: inline-block;
+}

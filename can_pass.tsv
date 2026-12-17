@@ -1,0 +1,58 @@
+        	stag	tim	spac	gram	g_t	s_t	g_s	g_s_t	stone	bug
+empty   	h	h	h	h	 	 	 	 	h	h
+bug     	-	h	h	h	 	 	 	 	h	h
+wall    	-	-	h	-	 	 	 	 	-	-
+wall _-_ 	-	h	-	h	 	 	 	 	-	-
+wall _|_ 	-	-	h	-	 	 	 	 	-	-
+wall left  	-	l	-	l	 	 	 	 	-	-
+wall right 	-	r	-	r	 	 	 	 	-	-
+wall left bug  	-	h	-	h	 	 	 	 	-	-
+wall right bug 	-	h	-	h	 	 	 	 	-	-
+flower  	-	h	h	h	 	 	 	 	-	-
+flowerbed  	-	-	h	h	 	 	 	 	-	-
+flowerbed lever	-	h	h	H	 	 	 	 	h	h
+flowerbed bug  	-	h	-	H	 	h	 	h	h	-
+flowerbed hbug	-	-	-	-	 	 	 	 	h	-
+flowerbed stone	-	h	h	h		 	 	 	-	h
+flowerbed hston	-	-	-	-	 	 	 	 	-	h
+barrier hstone 	-	-	-	-	 	 	 	 	-	h
+spikes  	-	-	-	h	 	 	 	 	-	-
+hole    	-	-	-	h	 	 	 	 	-	-
+bridge    	h	h	h	h	 	 	 	 	h	h
+door    	h	h	H	h	 	 	 	 	h	h
+door mid bug  	-	h	h	h	 	 	 	 	h	-
+door mid    	-	h	-	h	h	 	 	h	h	h
+door high bug  	-	h	h	h	 	 	 	 	h	-
+door high    	-	-	h	-	 	 	 	 	h	h
+ladder   	v	v	v	v	 	 	 	 	v	-
+ladder broken 	d	v	d	v	 	 	 	 	d	-
+fall    	d	d	d	d	 	 	 	 	d	-
+elevator lever 	v	v	v	v	 	 	 	 	v	v
+elevator bug 	-	v	v	v	 	 	 	 	v	-
+elevator hbug	-	-	-	-	 	 	 	 	v	-
+elevator stone 	-	v	-	-	v	v	 	v	-	v
+elevator hstone	-	-	-	-	 	 	 	 	-	-
+elevator sd 	-	-	-	-	 	 	 	 	v	v
+elevator su 	-	-	-	-	 	 	 	 	v	v
+barrier lever 	h	h	H	h	 	 	 	 	h	h
+barrier bug  	-	h	H	h	 	 	 	 	h	-
+barrier hbug 	-	-	-	-	 	 	 	 	h	-
+barrier spac 	h	-	H	-	 	h	h	h	h	h
+barrier stone 	h	h	h	-	h	 	h	h	-	h
+barrier hstone 	-	-	-	-	 	 	 	 	-	h
+spikes lever 	h	h	h	H	 	 	 	 	h	h
+spikes bug  	-	h	-	H	 	h	 	h	h	-
+spikes hbug	-	-	-	-	 	 	 	 	h	-
+spikes stone 	h	h	-	h	 	h	h	h	-	h
+spikes hstone	-	-	-	-	 	 	 	 	-	h
+spikes gram 	-	-	-	H	h	 	h	h	h	h
+step left   	r	h	r	h	 	 	 	 	r	-
+step right   	l	h	l	h	 	 	 	 	l	-
+cliff left   	d	d	d	d	 	 	 	 	d	-
+cliff right   	d	d	d	d	 	 	 	 	d	-
+cliff left br  	d	d	d	v	 	 	 	 	d	-
+cliff right br 	d	d	d	v	 	 	 	 	d	-
+cliff left el 	v	v	v	v	 	 	 	 	v	v
+cliff right el 	v	v	v	v	 	 	 	 	v	v
+cliff left es 	d	v	d	d	v	v	 	v	-	v
+cliff right es 	d	v	d	d	v	v	 	v	-	v

@@ -1,0 +1,210 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Terraforming Earth Map</title>
+    <link href="https://fonts.googleapis.com/css?family=Changa|Roboto&display=swap" rel="stylesheet">
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134416508-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-134416508-1');
+</script>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>* {padding: 0; margin: 0}
+    </style>
+  </head>
+  <body>
+    <div class="stuff">
+    <h1 id='title'></h1>
+    <p id='level-name'></p>
+    <p id='discoverer'></p>
+    <p style="display:none;" class="centered"  id="copy-button"><a class="btn" href="javascript: void(0);" onClick="copyToClipboard()">Copy URL</a></p>
+
+    <div id='loading' class="centered">
+      <p>LOADING LEVEL...</p>
+    </div>
+    <h2>🏆 FASTEST ROBOTS</h2>
+    <table id='highscores'>
+    </table>
+    <div id="error" style="display:none;" class="centered">
+      <p style="color: rgba(255,0,0,0.8);">404 - LEVEL NOT FOUND</p>
+    </div>
+    <canvas id="map" width="640" height="480"></canvas>
+    <div id="info" style="display:none;margin-top:5vw;">
+      <h2>How can I play this level? 🎮</h2>
+      <ol>
+        <li>Buy <a href="https://store.steampowered.com/app/1029220/Terraforming_Earth/" target="_blank">Terraforming Earth</a> on Steam!</li>
+        <li>Copy the URL to clipboard</li>
+        <li>Start the game! Level will load automatically.</li>
+      </ol>
+      <div class="centered">
+        <a class="btn" href="javascript: void(0);" onClick="copyToClipboard()">Copy URL</a>
+        <br>
+        <br>
+        <img width="585" src="loading.png">
+      </div>
+    </div>
+    <div class="copyright">
+      <p class="centered">Copyright 2018-2019, Andras Csibi. All rights reserved.</p>
+    </div>
+    <script>
+
+var levelId = window.location.hash.substring(1);
+var canvas = document.getElementById('map');
+var title = document.getElementById('title');
+var levelName = document.getElementById('level-name');
+var discoverer = document.getElementById('discoverer');
+var copyButton = document.getElementById('copy-button');
+var highscoreList = document.getElementById('highscores');
+var info = document.getElementById('info');
+var error = document.getElementById('error');
+var loading = document.getElementById('loading');
+var ctx = canvas.getContext("2d");
+
+var width = 900;
+canvas.width = width;
+canvas.height = Math.floor(width * 0.6);
+
+function copyToClipboard() {
+  const str = window.location.href;
+  const el = document.createElement('textarea');  // Create a <textarea> element
+  el.value = str;                                 // Set its value to the string that you want copied
+  el.setAttribute('readonly', '');                // Make it readonly to be tamper-proof
+  el.style.position = 'absolute';
+  el.style.left = '-9999px';                      // Move outside the screen to make it invisible
+  document.body.appendChild(el);                  // Append the <textarea> element to the HTML document
+  const selected =
+    document.getSelection().rangeCount > 0        // Check if there is any content selected previously
+      ? document.getSelection().getRangeAt(0)     // Store selection if found
+      : false;                                    // Mark as false to know no selection existed before
+  el.select();                                    // Select the <textarea> content
+  document.execCommand('copy');                   // Copy - only works as a result of a user action (e.g. click events)
+  document.body.removeChild(el);                  // Remove the <textarea> element
+  if (selected) {                                 // If a selection existed before copying
+    document.getSelection().removeAllRanges();    // Unselect everything on the HTML document
+    document.getSelection().addRange(selected);   // Restore the original selection
+  }
+};
+
+function highscoresLoaded(data) {
+  if (data.length === 0) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>Be the first to set a record!</strong></td>`
+    highscoreList.appendChild(tr);
+  }
+  for (var i = 0; i < Math.min(18, data.length); i++) {
+    var player = data[i].username
+    var score = data[i].score ? data[i].score.toFixed(1) : ''
+    var coll = data[i].collection
+    var collection = coll ?
+        (coll == 1 ? 'all trash collected': ((coll*100).toFixed(0) + '% collected')) :
+        "no trash collected"
+    var explanation = collection + ' in ' + data[i].time.toFixed() + ' sec'
+    if (data[i].deadCount && data[i].deadCount > 0) {
+      explanation += ' + ' + data[i].deadCount.toFixed() + '*30 sec penalty'
+      explanation += ' (' + data[i].deadCount.toFixed() + ' lost robot' + (data[i].deadCount == 1 ? '' : 's') + ')'
+    }
+    var tr = document.createElement('tr');
+    tr.innerHTML = `<td><strong>${player}</strong></td><td>${score}</td><td class="highscore-explanation">${explanation}</td>`
+    highscoreList.appendChild(tr);
+  }
+}
+
+function mapLoaded(data) {
+  loading.style.display = 'none';
+  if (!data.tiles) {
+    error.style.display = 'block';
+    return;
+  }
+  info.style.display = 'block';
+  copyButton.style.display = 'block';
+  var w = data.tiles[0].length;
+  var h = data.tiles.length+1;
+  var W = Math.ceil(canvas.width/w);
+  var H = Math.ceil(canvas.height/h);
+  // ctx.fillStyle = "#c79d6f";
+  // ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  levelName.innerHTML = '<strong>' + data.name + '</strong>';
+  discoverer.innerHTML = 'Discovered by <strong>' + data.discoverer + '</strong>';
+
+  const COLORS = {
+    T: '#1c729d',
+    G: '#f28c00',
+    S: '#a33383',
+    B: '#3f7e00',
+    E: '#3f7e00',
+  }
+
+  const LABELS = {
+    exit: '⏫',
+    spac: '🌱',
+    tim: '🖥',
+    gram: '✨',
+  }
+
+  var props = data.props.reduce((memo, val) => {
+    memo['p'+val[0]] = val[1]
+    return memo
+  }, {})
+  console.log(props)
+
+  data.tiles.forEach((line, i) => {
+    line.split('').forEach((char, j) => {
+      var prop = props['p'+(i*w+j+1)]
+      if (char === '.') {
+        ctx.fillStyle = "#271e21";
+        ctx.fillRect(j*W, i*H, W, H);
+      }
+      if (COLORS[char]) {
+        ctx.beginPath();
+        var color = COLORS[char];
+        if (char === 'B') {
+          var owner = prop.owner
+          color = COLORS[owner[0].toUpperCase()];
+        }
+        ctx.fillStyle = color;
+        ctx.arc(j*W + W/2, i*H, W/2, 0, 2*Math.PI);
+        ctx.fill();
+      }
+      if (char === 'B') {
+        ctx.font = '18px sans-serif';
+        var owner = prop.owner
+        ctx.fillStyle = COLORS[owner[0].toUpperCase()];
+        ctx.fillText(LABELS[owner], j*W, i*H - H);
+      }
+      if (char === 'E') {
+        ctx.font = '18px sans-serif';
+        ctx.fillStyle = '#3f7e00';
+        ctx.fillText(LABELS.exit, j*W, i*H - H);
+      }
+
+    });
+  });
+}
+
+var idTokens = levelId.split('-');
+var message = 'WORLD ' + idTokens[1] + ' - LEVEL ' + idTokens[2];
+title.innerText = message;
+
+var jsonp = params => {
+  var script = document.createElement('script');
+  script.src = 'https://script.google.com/macros/s/AKfycbzW2lCgqLhFLacSgqDWXTdEnlYCkw-huX30jrf9olAcUbzFRog/exec?'+params;
+  document.getElementsByTagName('head')[0].appendChild(script);
+}
+
+jsonp('callback=mapLoaded&action=load_map&level_id=' + levelId)
+jsonp('callback=highscoresLoaded&action=get_highscores&level_id=' + levelId)
+
+
+    </script>
+  </div>
+  </body>
+</html>

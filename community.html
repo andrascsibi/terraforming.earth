@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang='en'>
+  <head>
+    <meta charset="UTF-8">
+    <title>Terraforming Earth Community</title>
+    <link href="https://fonts.googleapis.com/css?family=Changa|Roboto&display=swap" rel="stylesheet">
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134416508-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-134416508-1');
+</script>
+
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+  <div class="stuff">
+    <a href="/"><img src="hero.jpg" class="hero"></a>
+    <div class="panel" style="width: 560px;">
+      <h2 id="levels-title"></h2>
+      <ul id="levels"></ul>
+    </div>
+    <div class="panel" style="width: 380px;">
+      <h2>🏆 Leaderboard</h2>
+      <ol id="leaderboard">Loading...</ol>
+    </div>
+    <div class="centered">
+      <hr>
+      <p class="centered">Join our chat server to meet all these lovely people!</p>
+      <a style="font-size:32px;" class="btn" href="https://discord.gg/cHT4f24">🎮 Discord</a>
+    </div>
+    <div class="copyright">
+      <p class="centered">Copyright 2018-2019, Andras Csibi. All rights reserved.</p>
+    </div>
+  </div>
+  </body>
+
+  <script>
+
+var leaderboardEl = document.getElementById('leaderboard')
+var leaderboardLoaded = (data) => {
+  leaderboardEl.innerHTML = '';
+  var head = data.shift()
+  var rows = data.map(row => {
+    return row.reduce((r, val, index) => {
+      r[head[index]] = val
+      return r
+    }, {})
+  })
+  rows.sort((a, b) => {
+    if (a.day - b.day !== 0) {
+      return a.day - b.day;
+    }
+    if (b.score - a.score !== 0) {
+      return b.score - a.score;
+    }
+    return 0
+  })
+  leaderboardEl.innerHTML = '';
+  rows.forEach(row => {
+    var li = document.createElement('li')
+    li.innerHTML = '<a href="#' + row.username + '" class="username">' + row.username + '</a> ' + row.day + ' days: ' + row.score;
+    leaderboardEl.appendChild(li)
+  })
+}
+
+var levelsTitleEl = document.getElementById('levels-title')
+var levelsEl = document.getElementById('levels')
+var levelsLoaded = (data) => {
+  data = data.slice(0,20)
+  levelsEl.innerHTML = '';
+  data.forEach(row => {
+    if (!row.level_name) {
+      return
+    }
+    var li = document.createElement('li')
+    var html = '<a href="#' + row.username + '" class="username">' + row.username  + '</a>'
+    if (row.discoverer) {
+      if (row.discoverer === row.username) {
+        html += ' 🚩 '
+      } else {
+        html += ' ⭐️ <a href="#'+row.discoverer+'">' + row.discoverer + "</a>'s "
+      }
+    } else {
+      html += ' ⭐️ '
+    }
+    html += '<a href="map#' + row.level_id + '" style="color: grey">' + row.level_name + '</a>';
+
+    li.innerHTML = html;
+    levelsEl.appendChild(li)
+  })
+}
+
+var jsonp = params => {
+  var script = document.createElement('script');
+  script.src = 'https://script.google.com/macros/s/AKfycbzW2lCgqLhFLacSgqDWXTdEnlYCkw-huX30jrf9olAcUbzFRog/exec?'+params;
+  document.getElementsByTagName('head')[0].appendChild(script);
+}
+
+jsonp('callback=leaderboardLoaded&action=get_leaderboard')
+var loadLevels = username => {
+  var params = 'callback=levelsLoaded&action=get_levels'
+  var levelsTitle = username
+      ? "⭐️ " + decodeURIComponent(username) + "'s Recent Levels"
+      : '⭐️ Recent Levels'
+  levelsTitleEl.innerText = levelsTitle
+  levelsEl.innerHTML = 'Loading...';
+  if (username) {
+    params += '&username=' + username
+  }
+  jsonp(params)
+}
+
+var hashChange = () => {
+  var username = location.hash && location.hash.slice(1)
+  loadLevels(username)
+}
+
+window.addEventListener("hashchange", hashChange, false);
+hashChange()
+
+  </script>
+</html>
