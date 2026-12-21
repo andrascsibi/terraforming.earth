@@ -1,117 +1,193 @@
 <!DOCTYPE html>
-<html lang='en'>
-  <head>
-    <meta charset="UTF-8">
-    <title>Terraforming Earth</title>
-    <link href="https://fonts.googleapis.com/css?family=Changa|Roboto&display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Terraforming Earth</title>
+<meta name="description" content="Three robots, a dead planet, and puzzles that never repeat. A puzzle-platformer for one player or a full couch. Windows and Mac, on Steam.">
+<meta property="og:title" content="Terraforming Earth 2.0">
+<meta property="og:description" content="Three robots, a dead planet, and puzzles that never repeat.">
+<meta property="og:image" content="https://www.terraforming.earth/2.0/share.jpg">
+<meta property="og:url" content="https://www.terraforming.earth/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:Changa;font-weight:700;src:url(2.0/Changa-Bold.ttf);font-display:swap}
+@font-face{font-family:Roboto;src:url(2.0/Roboto-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--night:#1a0536;--deep:#10022a;--ink:#efe8fb;--soft:#c3b5dc;--teal:#4ccae3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.55 Roboto,system-ui,sans-serif}
+h1,h2,h3,p,figure,blockquote,ul{margin:0}
+h2,h3{font-family:Changa,sans-serif;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:28px;margin-bottom:4px}
+img,video{display:block;width:100%}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+.soft{color:var(--soft);max-width:60ch}
+.btn{display:inline-block;padding:14px 28px;border:0;background:var(--teal);color:var(--night);font:700 20px/1.2 Changa,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#fff}
+.plain{padding:10px 0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
-<!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134416508-1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+.hero{position:relative;height:min(92vh,56.25vw);min-height:540px;overflow:hidden}
+.hero video{position:absolute;inset:0;height:100%;object-fit:cover;object-position:72% 100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1a0536f2,#1a0536b0 34%,#1a053600 62%)}
+.hero .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px}
+.hero img{width:min(540px,80vw);height:auto}
+.hero p{font-size:21px;line-height:1.4;max-width:25em}
 
-  gtag('config', 'UA-134416508-1');
-</script>
+.robots{padding-block:clamp(48px,7vw,96px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
+.robots h2{grid-column:1/-1}
+.robots video{aspect-ratio:16/9;margin-bottom:16px}
+.robots p{color:var(--soft)}
 
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <div class="stuff">
-    <a href="/"><img src="hero.jpg" class="hero"></a>
-    <a class="btn" style="position:fixed;right:20px;top:20px;" href="press">PRESS KIT</a>
-    <p class="centered">
+.over{background:var(--deep)}
+.over .wrap{padding-block:clamp(32px,5vw,64px);display:grid;grid-template-columns:1fr 1fr;gap:12px 48px;align-items:start}
+.over video{max-height:86vh;object-fit:cover}
 
+.new{padding-block:clamp(48px,7vw,96px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px 48px}
+.new ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+.new li{color:var(--soft)}
+.new b{display:block;color:var(--ink);font:700 21px/1.3 Changa,sans-serif}
 
-A unique combination of roguelike action and radical puzzle solving where you have to think hard while being chased around by malfunctioning robots. Be quick on your feet (uh, caterpillar tracks?) and bring life back to Earth.
+.said{background:var(--teal);color:var(--night)}
+.said .wrap{padding-block:clamp(40px,5vw,72px);display:grid;grid-template-columns:1fr 1fr;gap:32px 48px}
+.said blockquote{font-size:21px;line-height:1.4}
+.said a{display:block;margin-top:10px;color:inherit;font-size:16px}
 
-</p>
-    <div style="text-align: center; font-size:32px;margin: 10vh 0;">
-<iframe src="https://store.steampowered.com/widget/1029220/" frameborder="0" width="646" height="190"></iframe>
+.end{padding-block:clamp(48px,7vw,96px);display:grid;grid-template-columns:1fr 1fr;gap:40px 48px}
+.end p{margin:12px 0 20px}
+form{display:flex;flex-wrap:wrap;gap:10px}
+label{flex:1 0 100%}
+input[type=email]{flex:1 1 220px;padding:12px;border:2px solid var(--soft);background:var(--deep);color:var(--ink);font:17px Roboto,sans-serif}
+footer{border-top:1px solid #432a68;padding-block:24px 40px;font-size:15px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px}
+footer span{margin-right:auto}
 
-    </div>
-
-    <div class="centered" style="margin-bottom:50px;">
-
-      <div class="twocol">
-
-<!-- Begin Mailchimp Signup Form -->
-<div id="mc_embed_signup">
-<form action="https://earth.us19.list-manage.com/subscribe/post?u=82c1bba59e91102e6adaa76ae&amp;id=4c6f3fd82a" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" target="_blank" novalidate>
-    <div id="mc_embed_signup_scroll">
-
-
-<div class="mc-field-group signup-form">
-  <label for="mce-EMAIL">Email Address </label>
-  <input type="email" value="" name="EMAIL" class="required email" id="mce-EMAIL">
-</div>
-  <div id="mce-responses" class="clear">
-    <div class="response" id="mce-error-response" style="display:none"></div>
-    <div class="response" id="mce-success-response" style="display:none"></div>
-  </div>    <!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
-    <div style="position: absolute; left: -5000px;" aria-hidden="true"><input type="text" name="b_82c1bba59e91102e6adaa76ae_4c6f3fd82a" tabindex="-1" value=""></div>
-    <div class="clear" style="margin-top: 15px;"><input type="submit" value="✉️ Subscribe" name="subscribe" id="mc-embedded-subscribe" class="button btn signup-btn"></div>
-    </div>
-</form>
-</div>
-<script type='text/javascript' src='//s3.amazonaws.com/downloads.mailchimp.com/js/mc-validate.js'></script><script type='text/javascript'>(function($) {window.fnames = new Array(); window.ftypes = new Array();fnames[0]='EMAIL';ftypes[0]='email';}(jQuery));var $mcj = jQuery.noConflict(true);</script>
-<!--End mc_embed_signup-->
-      </div>
-      <div class="twocol">
-
-
-  <p style="margin:32px 0 16px 0; text-align:center; font-size: 32px">Join the community!</p>
-      <a style="font-size:32px;" class="btn" href="https://discord.gg/cHT4f24">🎮 Discord</a>
-
-      </div>
-
-    </div>
-
-    <div class="intro" style="text-align:center;">
-      <video style="display:inline-block" loop muted autoplay src="clip1.mp4" width="402">
-          Sorry, your browser doesn't support embedded videos.
-      </video>
-      <video style="display:inline-block" loop muted autoplay src="clip2.mp4" width="402">
-          Sorry, your browser doesn't support embedded videos.
-      </video>
-    </div>
-    <div class="intro" style="margin:64px 32px;text-align:center;">
-        <iframe width="400" height="225" src="https://www.youtube.com/embed/cUWZStTfRFQ" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        <iframe width="400" height="225" src="https://www.youtube.com/embed/3mqsswuMNqQ" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-
-
-    </div>
-    <div style="text-align: center; font-size:64px;margin: 10vh 0;">
-    </div>
-    <div class="centered">
-      <img width="461" src="awards1.png" style="margin-bottom:30px">
-      <img width="461" src="awards2.png" style="margin-bottom:30px">
-    <p style="font-size:24px">"The levels are procedurally generated, but they work surprisingly well and feel like they were handcrafted." - <a href="https://www.alphabetagamer.com/terraforming-earth-alpha-demo/" target="_blank">Alpha Beta Gamer</a></p>
-    <p style="font-size:24px">“I’m liking the game a lot. It's fun. It makes you think. Which is a minus for me, but that’s OK.” - <a href="https://www.youtube.com/watch?v=97p6Znm7eyc" target="_blank">TheDaceManShow</a></p>
-    <p style="font-size:24px">"I was pleasantly surprised by the game as it does a considerably better job designing levels than I thought procedural generation could accomplish." - <a href="https://steamcommunity.com/linkfilter/?url=http://www.geekyhobbies.com/terraforming-earth-indie-video-game-preview/" target="_blank">Geeky Hobbies</a></p>
-
-
-    </div>
-    <p style="margin-top:32px;">For regular behind the scenes posts, follow <a href="https://twitter.com/Andrasforming">@Andrasforming on Twitter</a> and like our <a href="https://www.facebook.com/terraformingearth">Facebook page</a></p>
-    <p class="centered"><a href="https://www.indiedb.com/games/terraforming-earth" title="View Terraforming Earth on Indie DB" target="_blank"><img src="https://button.indiedb.com/popularity/medium/games/68086.png" alt="Terraforming Earth" /></a></p>
-
-    <!--div class="centered">
-      <img src="opigami.jpg" width="500">
-      <p>Craft your own Opi!<br/>
-        Download <a href="opigami.pdf">opigami.pdf</a>, print it, cut it and glue it together.</p>
-    </div-->
-
-    <div class="centered">
-      <p class="centered" style="font-size:32px;line-height: 48px; margin-top:20vh">
-      </p>
-
-      <img src="rollup.png" width="100%">
-    </div>
-
-    <div class="copyright">
-      <p class="centered">Copyright 2018-2020, Andras Csibi. All rights reserved.</p>
-    </div>
+@media(max-width:800px){
+  .robots,.over .wrap,.new,.new ul,.said .wrap,.end{grid-template-columns:minmax(0,1fr)}
+  .hero{height:86vh;max-height:760px}
+  .hero .wrap{justify-content:flex-start;padding-top:40px}
+  .hero::after{background:linear-gradient(#1a0536f2,#1a0536c0 45%,#1a053600 72%)}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <!-- plays once and stays on its last frame, with the tree grown -->
+  <video data-once muted playsinline preload="auto" poster="2.0/hero.webp" src="2.0/hero.mp4" aria-hidden="true"></video>
+  <div class="wrap">
+    <h1><img src="2.0/logo.webp" width="1000" height="538" alt="Terraforming Earth 2.0"></h1>
+    <p>Three robots, a dead planet, and puzzles that never repeat. Play alone or fill the couch.</p>
+    <a class="btn" href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam</a>
+    <button class="plain" id="play" hidden>Play the clips</button>
   </div>
-  </body>
+</header>
+
+<main>
+<section class="wrap robots">
+  <h2>Meet the cleaning crew</h2>
+  <div>
+    <video muted loop playsinline preload="none" poster="2.0/opi.webp" src="2.0/opi.mp4" aria-label="Opi rockets up with a crate and blows up a turret"></video>
+    <h3>Opi</h3>
+    <p>Lifts anything. Has a rocket. Lands on things.</p>
+  </div>
+  <div>
+    <video muted loop playsinline preload="none" poster="2.0/curi.webp" src="2.0/curi.mp4" aria-label="Curi hovers and knocks enemy robots out with an anti-gravity pulse"></video>
+    <h3>Curi</h3>
+    <p>Hovers, and switches gravity off for everyone nearby.</p>
+  </div>
+  <div>
+    <video muted loop playsinline preload="none" poster="2.0/spiri.webp" src="2.0/spiri.mp4" aria-label="Spiri turns into a swarm and slips past enemy robots"></video>
+    <h3>Spiri</h3>
+    <p>Goes through walls. Scouts ahead while time stands still.</p>
+  </div>
+</section>
+
+<section class="over">
+  <video muted loop playsinline preload="none" poster="2.0/levels.webp" src="2.0/levels.mp4" aria-label="Four different levels, with lines from each switch to what it opens"></video>
+  <div class="wrap">
+    <h2>Never the same puzzle twice</h2>
+    <p class="soft">Every level is new, and each one is a real puzzle: keys, switches, lasers, spikes, and three robots who each hold a piece of the answer. Find a good one and you can share it.</p>
+  </div>
+</section>
+
+<section class="over">
+  <video muted loop playsinline preload="none" poster="2.0/coop.webp" src="2.0/coop.mp4" aria-label="All three robots get blown up, one after the other, and put themselves back together"></video>
+  <div class="wrap">
+    <h2>It goes wrong together</h2>
+    <p class="soft">Take a robot each on the same couch. Somebody will get everybody blown up. The robots put themselves back together, so you can do it again.</p>
+  </div>
+</section>
+
+<section class="wrap new">
+  <div>
+    <h2>New in 2.0</h2>
+    <p class="soft" style="margin-top:14px">Two boys, 9 and 6, kept asking their dad to play his old game. Everything that felt clunky on that couch got fixed.</p>
+  </div>
+  <ul>
+    <li><b>Moving feels good</b>Forgiving jumps, ladders that catch you, elevators twice as fast, and robots that each move like themselves.</li>
+    <li><b>Your buttons, your way</b>Push up to open things: the action button is gone. Remap every key and pad button, triggers too.</li>
+    <li><b>Calm, Normal, Hardcore</b>On Calm, enemies only stun and there's no game over. On Hardcore, there is.</li>
+    <li><b>Kinder deaths</b>Robots come back at their last safe spot, and a quick enough move can still save one. The battery waits while you think.</li>
+    <li><b>Scouting shows the wiring</b>Spiri's scout draws a line from every lever and plate to what it opens, and shows the enemies in red.</li>
+    <li><b>Three characters</b>Each robot hacks, celebrates and blows up in its own way. Curi's pulse sends everything nearby somersaulting.</li>
+  </ul>
+</section>
+
+<section class="said">
+  <div class="wrap">
+    <blockquote>“The levels are procedurally generated, but they work surprisingly well and feel like they were handcrafted.”
+      <a href="https://www.alphabetagamer.com/terraforming-earth-alpha-demo/">Alpha Beta Gamer, on the alpha demo</a></blockquote>
+    <blockquote>“I was pleasantly surprised by the game as it does a considerably better job designing levels than I thought procedural generation could accomplish.”
+      <a href="https://www.geekyhobbies.com/terraforming-earth-indie-video-game-preview/">Geeky Hobbies, in its preview</a></blockquote>
+  </div>
+</section>
+
+<section class="wrap end">
+  <div>
+    <h2>Bring Earth back</h2>
+    <p class="soft">For Windows and Mac, with full controller support. If you already own it, 2.0 is a free update.</p>
+    <a class="btn" href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam</a>
+  </div>
+  <div>
+    <h2>Get the odd email</h2>
+    <p class="soft">Only when there's real news about the game.</p>
+    <form action="https://earth.us19.list-manage.com/subscribe/post?u=82c1bba59e91102e6adaa76ae&amp;id=4c6f3fd82a" method="post" target="_blank">
+      <label for="email">Email address</label>
+      <input type="email" id="email" name="EMAIL" required autocomplete="email">
+      <!-- Mailchimp's bot trap: people never see it -->
+      <input type="text" name="b_82c1bba59e91102e6adaa76ae_4c6f3fd82a" tabindex="-1" value="" hidden>
+      <button class="btn">Subscribe</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2018–2026 Andras Csibi</span>
+  <a href="press">Press kit</a>
+  <a href="players">Top players</a>
+  <a href="https://discord.gg/cHT4f24">Discord</a>
+  <a href="mailto:andras@terraforming.earth">Email</a>
+</div></footer>
+
+<script>
+// Clips play only while they're on screen. People who asked their system for less motion get the stills and a button.
+function playClips() {
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target
+    if (!e.isIntersecting) v.pause()
+    else if (!v.ended) v.play().catch(() => {})
+  }), {threshold: .25})
+  document.querySelectorAll('video').forEach(v => seen.observe(v))
+}
+const button = document.getElementById('play')
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  button.hidden = false
+  button.onclick = () => { button.hidden = true; playClips() }
+} else playClips()
+</script>
+</body>
 </html>
