@@ -1,140 +1,394 @@
 <!DOCTYPE html>
-<html lang='en'>
-  <head>
-    <meta charset="UTF-8">
-    <title>Terraforming Earth Community</title>
-    <link href="https://fonts.googleapis.com/css?family=Changa|Roboto&display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Best operators · Terraforming Earth</title>
+<meta name="description" content="The players who suspended GERI fastest, and the levels they upvoted. Play anyone's favourite levels in one go.">
+<meta property="og:title" content="Terraforming Earth: best operators">
+<meta property="og:description" content="Who suspended GERI fastest, and the levels they loved. Play anyone's favourites in one go.">
+<meta property="og:image" content="https://www.terraforming.earth/2.0/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:Changa;font-weight:700;src:url(2.0/Changa-Bold.ttf);font-display:swap}
+@font-face{font-family:Roboto;src:url(2.0/Roboto-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--night:#1a0536;--deep:#10022a;--line:#3a2160;--ink:#efe8fb;--soft:#c3b5dc;--dim:#8f7fb0;--teal:#4ccae3}
+*{box-sizing:border-box;min-width:0}
+/* The purple margin: bg.jpg is a purple band down the middle that fades to black at the sides. */
+body{margin:0;background:#160c2c url(bg.jpg) repeat-y 50% 0;color:var(--ink);font:17px/1.55 Roboto,system-ui,sans-serif}
+h1,h2,p,ol,ul{margin:0}
+h1,h2,.btn{font-family:Changa,sans-serif;line-height:1.1}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.page{width:min(920px,calc(100% - 24px));margin:0 auto;background:var(--night);box-shadow:0 0 60px #0008;min-height:100vh;display:flex;flex-direction:column}
+section{padding:28px clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:0;background:var(--teal);color:var(--night);font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:#fff}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px #fff;color:#fff}
+.plain{background:none;border:0;padding:8px 0;color:var(--teal);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
-<!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134416508-1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:16px;border-bottom:1px solid var(--line)}
+.top img{width:150px;height:auto;display:block}
+.top a.steam{font:700 16px Changa,sans-serif;text-decoration:none}
 
-  gtag('config', 'UA-134416508-1');
-</script>
+.eyebrow{font:700 15px Changa,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.eyebrow a{color:inherit;text-decoration:none}
+.eyebrow a:hover{text-decoration:underline}
+.head h1{font-size:clamp(34px,6vw,56px);margin:6px 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+.lede{color:var(--soft);max-width:60ch}
 
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-  <div class="stuff">
-    <a href="/"><img src="hero.jpg" class="hero"></a>
-    <div class="panel" style="width: 560px;">
-      <h2 id="levels-title"></h2>
-      <ul id="levels"></ul>
-    </div>
-    <div class="panel" style="width: 380px;">
-      <h2>🏆 Leaderboard</h2>
-      <ol id="leaderboard">Loading...</ol>
-    </div>
-    <div class="centered">
-      <hr>
-      <p class="centered">Join our chat server to meet all these lovely people!</p>
-      <a style="font-size:32px;" class="btn" href="https://discord.gg/cHT4f24">🎮 Discord</a>
-    </div>
-    <div class="copyright">
-      <p class="centered">Copyright 2018-2019, Andras Csibi. All rights reserved.</p>
-    </div>
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.stat{background:var(--deep);padding:12px 18px;min-width:130px}
+.stat b{display:block;font:700 30px/1.1 Changa,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{color:var(--dim);font-size:14px}
+
+.play{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 32px;padding:22px 24px;background:var(--deep);border-left:4px solid var(--teal)}
+.play h2{font-size:24px;margin-bottom:10px}
+.play ol{padding-left:1.3em;color:var(--soft)}
+.play ol li{margin:4px 0}
+.play ol b{color:var(--ink);font-weight:normal;font-family:Changa,sans-serif;letter-spacing:.03em}
+.play .actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:center}
+.play .new{font-size:15px;color:var(--dim)}
+
+h2.sec{font-size:28px;margin-bottom:4px}
+.sub{color:var(--soft);margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px}
+.tabs{display:flex;gap:4px;margin-bottom:12px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);font:700 16px Changa,sans-serif;padding:6px 10px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--ink);border-color:var(--teal)}
+
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:baseline}
+th{font:700 14px Changa,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.rank{width:2.5em;color:var(--dim);font-variant-numeric:tabular-nums}
+td.big{font:700 20px Changa,sans-serif;white-space:nowrap}
+td.dim,.dim{color:var(--dim);font-size:15px}
+tr.me td{background:#4ccae314}
+
+.levels{list-style:none;padding:0}
+.levels li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.levels .icon{font-size:22px;text-align:center;grid-row:span 2}
+.levels a.name{font:700 19px/1.2 Changa,sans-serif;text-decoration:none;color:var(--ink)}
+.levels a.name:hover{color:var(--teal)}
+.levels .info{color:var(--dim);font-size:14px;grid-column:2}
+.levels .who{grid-row:1/span 2;grid-column:3;color:var(--soft);font-size:14px;text-align:right}
+.badge{display:inline-block;font:700 12px Changa,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--teal);color:var(--night);padding:1px 7px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{display:inline-flex;gap:8px;align-items:baseline;padding:6px 12px;background:var(--deep);text-decoration:none;color:var(--ink)}
+.chips a:hover{background:var(--line)}
+.chips span{color:var(--dim);font-size:14px}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+.empty{padding:22px;background:var(--deep);color:var(--soft);text-align:center}
+.empty b{display:block;color:var(--ink);font:700 22px Changa,sans-serif;margin-bottom:4px}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+footer{margin-top:auto;border-top:1px solid var(--line);padding:20px clamp(16px,4vw,40px) 32px;font-size:15px;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px 24px}
+footer span{margin-right:auto}
+
+@media(max-width:700px){
+  .play,.cols{grid-template-columns:minmax(0,1fr)}
+  .top a.steam{display:none}
+  .hide-s{display:none}
+  .stat{flex:1 1 40%}
+  .levels li{grid-template-columns:30px minmax(0,1fr)}
+  .levels .who{grid-row:auto;grid-column:2;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <a href="/"><img src="2.0/logo.webp" width="1000" height="538" alt="Terraforming Earth"></a>
+  <a class="steam" href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam →</a>
+</header>
+
+<main>
+  <!-- The hall of fame: no name in the link -->
+  <div id="all" hidden>
+    <section class="head">
+      <p class="eyebrow">Community</p>
+      <h1>Best operators</h1>
+      <p class="lede">The players who suspended GERI in the fewest days, and the levels everyone has been upvoting. Pick a player to see their favourite levels, and play them all in one go.</p>
+    </section>
+
+    <section>
+      <h2 class="sec">🏆 Fastest to suspend GERI</h2>
+      <p class="sub">Fewest days wins. A tie goes to the higher score: robots left × share of Earth terraformed. Each player's best run.</p>
+      <div id="board"><p class="dots dim">Loading the leaderboard</p></div>
+    </section>
+
+    <section class="cols">
+      <div>
+        <h2 class="sec">⭐ Just upvoted</h2>
+        <p class="sub">The newest levels players liked enough to keep.</p>
+        <ul class="levels" id="recent"><li class="dim dots">Loading</li></ul>
+      </div>
+      <div>
+        <h2 class="sec">🗂 Level collectors</h2>
+        <p class="sub">Most upvoted levels. Each one is a playlist.</p>
+        <div class="chips" id="collectors"><span class="dim dots">Loading</span></div>
+      </div>
+    </section>
   </div>
-  </body>
 
-  <script>
+  <!-- One player: #name -->
+  <div id="one" hidden>
+    <section class="head">
+      <p class="eyebrow"><a href="players">← Best operators</a></p>
+      <h1 id="name"></h1>
+      <div class="stats" id="stats"></div>
 
-var leaderboardEl = document.getElementById('leaderboard')
-var leaderboardLoaded = (data) => {
-  leaderboardEl.innerHTML = '';
-  var head = data.shift()
-  var rows = data.map(row => {
-    return row.reduce((r, val, index) => {
-      r[head[index]] = val
-      return r
-    }, {})
-  })
-  rows.sort((a, b) => {
-    if (a.day - b.day !== 0) {
-      return a.day - b.day;
-    }
-    if (b.score - a.score !== 0) {
-      return b.score - a.score;
-    }
-    return 0
-  })
-  leaderboardEl.innerHTML = '';
-  rows.forEach(row => {
-    var li = document.createElement('li')
-    li.innerHTML = '<a href="#' + row.username + '" class="username">' + row.username + '</a> ' + row.day + ' days: ' + row.score;
-    leaderboardEl.appendChild(li)
+      <div class="play" id="play" hidden>
+        <div>
+          <h2 id="play-title">Play these levels</h2>
+          <ol>
+            <li>Copy the link to this page.</li>
+            <li>Start Terraforming Earth, or switch back to it. It reads the link from your clipboard.</li>
+            <li>A <b id="popup-title">…'S LEVELS</b> list pops up. Pick <b>PLAY ALL LEVELS</b>.</li>
+          </ol>
+        </div>
+        <div class="actions">
+          <button class="btn" id="copy" type="button">Copy the link</button>
+          <a class="btn ghost" href="steam://run/1029220">Start the game</a>
+          <p class="new">Don't have it? <a href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam</a>, Windows and Mac.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="bar">
+        <h2 class="sec">⭐ Upvoted levels</h2>
+        <div class="tabs" role="group" aria-label="Which levels">
+          <button type="button" id="tab-all" aria-pressed="true">All</button>
+          <button type="button" id="tab-found" aria-pressed="false">Found by them</button>
+        </div>
+      </div>
+      <ul class="levels" id="mine"><li class="dim dots">Loading the levels</li></ul>
+      <button class="plain" id="more" type="button" hidden>Show more</button>
+    </section>
+
+    <section id="runs-sec" hidden>
+      <h2 class="sec">🏆 Runs that suspended GERI</h2>
+      <div id="runs"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>© 2018–2026 Andras Csibi</span>
+  <a href="/">Home</a>
+  <a href="players">Best operators</a>
+  <a href="https://discord.gg/cHT4f24">Discord</a>
+</footer>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzW2lCgqLhFLacSgqDWXTdEnlYCkw-huX30jrf9olAcUbzFRog/exec?'
+const $ = id => document.getElementById(id)
+
+// Level id = version-seed-levelNumber-mission-theme-tech (src/gen/MapCodec.lua in the game).
+const MISSIONS = {t: ['🌱', 'Terraforming'], p: ['♻️', 'Collect plastic'], m: ['♻️', 'Collect metal'], h: ['🖨', 'Increase production'],
+  s: ['🧪', 'Sampling'], b: ['🔴', 'Suspend GERI'], l: ['💾', 'Atomio Labs'], u: ['🏚', 'Patient Zero']}
+const THEMES = {m: 'Forest', b: 'Boreal', s: 'Savanna', t: 'Tropical', i: 'Industrial', l: 'Lab', c: 'Ceres'}
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag)
+  Object.assign(e, props || {})
+  e.append(...kids.filter(k => k != null))
+  return e
+}
+// Runs and upvotes without a name are 'Anonymous': not a player page anyone has.
+const playerLink = name => !name || name === 'Anonymous' ? el('span', {textContent: 'Anonymous'})
+  : el('a', {href: 'players#' + encodeURIComponent(name), textContent: name})
+const when = ts => ts ? new Date(ts).toLocaleDateString('en', {year: 'numeric', month: 'short'}) : ''
+
+// The backend answers by JSONP: it calls back the global it was given.
+let jsonpN = 0
+function jsonp(params) {
+  return new Promise((resolve, reject) => {
+    const cb = '__cb' + (++jsonpN)
+    const s = document.createElement('script')
+    const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')) }, 20000)
+    function cleanup() { clearTimeout(timer); delete window[cb]; s.remove() }
+    window[cb] = data => { cleanup(); resolve(data) }
+    s.onerror = () => { cleanup(); reject(new Error('network')) }
+    s.src = API + 'callback=' + cb + '&' + params
+    document.head.appendChild(s)
   })
 }
 
-var icons = {
-  h: '🖨',
-  l: '🖥',
-  t: '🌿',
-  s: '✨',
-  u: '🚪',
-  b: '🔴',
-  p: '♻️',
-  m: '♻️',
-}
-
-var levelsTitleEl = document.getElementById('levels-title')
-var levelsEl = document.getElementById('levels')
-var levelsLoaded = (data) => {
-  data = data.slice(0,20)
-  levelsEl.innerHTML = '';
-  data.forEach(row => {
-    if (!row.level_name) {
-      return
-    }
-    var level = row.level_id.split('-')
-    var icon = icons[level[3]];
-    var li = document.createElement('li')
-    var html = '<a href="#' + row.username + '" class="username">' + row.username  + '</a>'
-    if (row.discoverer) {
-      if (row.discoverer === row.username) {
-        html += ' 🚩 '
-      } else {
-        html += ' ⭐️ <a href="#'+row.discoverer+'">' + row.discoverer + "</a>'s "
-      }
-    } else {
-      html += ' ⭐️ '
-    }
-    html += icon + ' <a href="map#' + row.level_id + '" style="color: grey">' + row.level_name + '</a>'
-
-    li.innerHTML = html;
-    levelsEl.appendChild(li)
+// Every run that suspended GERI. Party runs (the 16-day couch mode) report no score, so they don't rank.
+let runsP
+function allRuns() {
+  runsP = runsP || jsonp('action=get_leaderboard').then(data => {
+    const head = data[0]
+    return data.slice(1).map(r => Object.fromEntries(head.map((k, i) => [k, r[i]])))
+      .filter(r => r.ending === 'suspended' && r.score > 0 && r.terraformed !== '')
+      .sort((a, b) => a.day - b.day || b.score - a.score)
   })
+  return runsP
+}
+function bestPerPlayer(runs) {
+  const seen = new Set()
+  return runs.filter(r => !seen.has(r.username) && seen.add(r.username))
 }
 
-var jsonp = params => {
-  var script = document.createElement('script');
-  script.src = 'https://script.google.com/macros/s/AKfycbzW2lCgqLhFLacSgqDWXTdEnlYCkw-huX30jrf9olAcUbzFRog/exec?'+params;
-  document.getElementsByTagName('head')[0].appendChild(script);
+function runsTable(runs, opts = {}) {
+  const table = el('table')
+  table.innerHTML = '<thead><tr><th></th>' + (opts.player ? '<th>Player</th>' : '') +
+    '<th class="num">Days</th><th class="num">Score</th><th class="num hide-s">Robots</th><th class="num hide-s">Terraformed</th><th class="hide-s">When</th></tr></thead>'
+  const tbody = el('tbody')
+  runs.forEach((r, i) => {
+    const tr = el('tr')
+    if (opts.me && r.username === opts.me) tr.className = 'me'
+    tr.append(el('td', {className: 'rank', textContent: opts.medals ? (['🥇', '🥈', '🥉'][i] || i + 1) : i + 1}))
+    if (opts.player) tr.append(el('td', {}, playerLink(r.username)))
+    tr.append(
+      el('td', {className: 'num big', textContent: r.day}),
+      el('td', {className: 'num', textContent: Number(r.score).toLocaleString('en')}),
+      el('td', {className: 'num dim hide-s', textContent: Number(r.robots).toLocaleString('en')}),
+      el('td', {className: 'num dim hide-s', textContent: Math.round(r.terraformed * 100) + '%'}),
+      el('td', {className: 'dim hide-s', textContent: when(r.server_timestamp)}))
+    tbody.append(tr)
+  })
+  table.append(tbody)
+  return table
 }
 
-jsonp('callback=leaderboardLoaded&action=get_leaderboard')
-var loadLevels = username => {
-  var params = 'callback=levelsLoaded&action=get_levels'
-  var levelsTitle = username
-      ? "⭐️ " + decodeURIComponent(username) + "'s Recent Levels"
-      : '⭐️ Recent Levels'
-  levelsTitleEl.innerText = levelsTitle
-  levelsEl.innerHTML = 'Loading...';
-  if (username) {
-    params += '&username=' + username
+function levelItem(row, me) {
+  const t = row.level_id.split('-'), [icon, mission] = MISSIONS[t[3]] || ['⭐', 'Level']
+  const info = [mission, THEMES[t[4]], 'level ' + t[2]].filter(Boolean).join(' · ')
+  let who
+  if (me) {
+    who = row.discoverer === me ? el('span', {className: 'badge', textContent: '🚩 found it'})
+      : row.discoverer ? el('span', {}, 'found by ', playerLink(row.discoverer)) : null
+  } else {
+    who = el('span', {}, '⭐ ', playerLink(row.username))
+    if (row.discoverer && row.discoverer !== row.username) who.append(el('br'), el('span', {className: 'dim'}, 'found by ', playerLink(row.discoverer)))
+    else if (row.discoverer) who.append(el('br'), el('span', {className: 'dim', textContent: 'who found it'}))
   }
-  jsonp(params)
+  return el('li', {},
+    el('span', {className: 'icon', textContent: icon, ariaHidden: 'true'}),
+    el('a', {className: 'name', href: 'map#' + row.level_id, textContent: row.level_name}),
+    el('span', {className: 'who'}, who),
+    el('span', {className: 'info', textContent: info}))
 }
 
-var hashChange = () => {
-  var username = location.hash && location.hash.slice(1)
-  loadLevels(username)
+function fail(box, text) { box.textContent = ''; box.append(el('div', {className: 'empty'}, el('b', {textContent: 'Can\'t reach the server'}), text)) }
+
+// ---- the hall of fame ----
+function showAll() {
+  document.title = 'Best operators · Terraforming Earth'
+  $('all').hidden = false
+  allRuns().then(runs => {
+    $('board').textContent = ''
+    $('board').append(runsTable(bestPerPlayer(runs), {player: true, medals: true}))
+  }).catch(() => fail($('board'), 'Try again in a minute.'))
+
+  jsonp('action=get_levels').then(rows => {
+    rows = (rows || []).filter(r => r.level_name)
+    const recent = $('recent'); recent.textContent = ''
+    rows.slice(0, 12).forEach(r => recent.append(levelItem(r)))
+    const counts = {}
+    for (const r of rows) if (r.username && r.username !== 'Anonymous') counts[r.username] = (counts[r.username] || 0) + 1
+    const chips = $('collectors'); chips.textContent = ''
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 24).forEach(([name, n]) => {
+      chips.append(el('a', {href: 'players#' + encodeURIComponent(name)}, name, el('span', {textContent: n})))
+    })
+  }).catch(() => { fail($('recent'), ''); $('collectors').textContent = '' })
 }
 
-window.addEventListener("hashchange", hashChange, false);
-hashChange()
+// ---- one player ----
+let levels = [], filter = 'all', shown = 0
+const PAGE = 30
+function renderLevels(me) {
+  const list = filter === 'found' ? levels.filter(r => r.discoverer === me) : levels
+  const ul = $('mine')
+  if (shown === 0) ul.textContent = ''
+  if (!list.length) {
+    ul.textContent = ''
+    ul.append(el('li', {className: 'empty', style: 'display:block'}, el('b', {textContent: filter === 'found' ? 'None found yet' : 'No upvoted levels yet'}),
+      filter === 'found' ? me + ' hasn\'t found a level anyone upvoted yet.' : me + ' hasn\'t upvoted any levels. Upvote a level in the game\'s debrief to add it here.'))
+    $('more').hidden = true
+    return
+  }
+  list.slice(shown, shown + PAGE).forEach(r => ul.append(levelItem(r, me)))
+  shown = Math.min(list.length, shown + PAGE)
+  $('more').hidden = shown >= list.length
+  $('more').textContent = 'Show more (' + (list.length - shown) + ' left)'
+}
 
-  </script>
+function stat(value, label) { return el('div', {className: 'stat'}, el('b', {textContent: value}), el('span', {textContent: label})) }
+
+function showOne(me) {
+  document.title = me + ' · Terraforming Earth'
+  $('one').hidden = false
+  $('name').textContent = me
+  $('play-title').textContent = 'Play ' + me + '\'s levels'
+  $('popup-title').textContent = me.toUpperCase() + '\'S LEVELS'
+  const stats = $('stats'); stats.textContent = ''
+
+  Promise.allSettled([jsonp('action=get_levels&username=' + encodeURIComponent(me)), allRuns()]).then(([lv, rn]) => {
+    levels = lv.status === 'fulfilled' ? (lv.value || []).filter(r => r.level_name) : []
+    if (lv.status !== 'fulfilled') fail($('mine'), 'Try again in a minute.')
+    else { shown = 0; renderLevels(me) }
+    $('play').hidden = !levels.length   // nothing to play yet
+    const found = levels.filter(r => r.discoverer === me).length
+    stats.append(stat(levels.length, 'levels upvoted'), stat(found, 'of them found by ' + me))
+    if (rn.status === 'fulfilled') {
+      const best = bestPerPlayer(rn.value), rank = best.findIndex(r => r.username === me)
+      const mine = rn.value.filter(r => r.username === me)
+      if (rank >= 0) {
+        stats.prepend(stat('#' + (rank + 1), 'best operators'), stat(best[rank].day + ' days', 'fastest GERI'))
+        $('runs-sec').hidden = false
+        $('runs').textContent = ''
+        $('runs').append(runsTable(mine))
+      }
+    }
+  })
+}
+
+function setFilter(f) {
+  filter = f; shown = 0
+  $('tab-all').setAttribute('aria-pressed', f === 'all')
+  $('tab-found').setAttribute('aria-pressed', f === 'found')
+  renderLevels(current)
+}
+
+async function copyLink() {
+  const btn = $('copy'), url = location.href
+  try { await navigator.clipboard.writeText(url) }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'
+    document.body.append(t); t.select(); document.execCommand('copy'); t.remove()
+  }
+  btn.textContent = 'Copied ✓ Now start the game'
+  setTimeout(() => { btn.textContent = 'Copy the link' }, 4000)
+}
+
+let current = null
+function route() {
+  let name = ''
+  try { name = decodeURIComponent(location.hash.slice(1)).trim() } catch (e) {}
+  current = name
+  $('all').hidden = $('one').hidden = true
+  scrollTo(0, 0)
+  name ? showOne(name) : showAll()
+}
+
+$('copy').onclick = copyLink
+$('more').onclick = () => renderLevels(current)
+$('tab-all').onclick = () => setFilter('all')
+$('tab-found').onclick = () => setFilter('found')
+addEventListener('hashchange', route)
+route()
+</script>
+</body>
 </html>
