@@ -1,210 +1,483 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <title>Terraforming Earth Map</title>
-    <link href="https://fonts.googleapis.com/css?family=Changa|Roboto&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Shared level · Terraforming Earth</title>
+<meta name="description" content="A level someone found in Terraforming Earth. See the map and the records, then play it yourself.">
+<meta property="og:title" content="A shared Terraforming Earth level">
+<meta property="og:description" content="Somebody found a good one. See the map and the records, then play it yourself.">
+<meta property="og:image" content="https://www.terraforming.earth/2.0/levels.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:Changa;font-weight:700;src:url(2.0/Changa-Bold.ttf);font-display:swap}
+@font-face{font-family:Roboto;src:url(2.0/Roboto-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--night:#1a0536;--deep:#10022a;--line:#3a2160;--ink:#efe8fb;--soft:#c3b5dc;--dim:#8f7fb0;--teal:#4ccae3}
+*{box-sizing:border-box;min-width:0}
+/* The purple margin: bg.jpg is a purple band down the middle that fades to black at the sides. */
+body{margin:0;background:#160c2c url(bg.jpg) repeat-y 50% 0;color:var(--ink);font:17px/1.55 Roboto,system-ui,sans-serif}
+h1,h2,p,ol,ul,figure{margin:0}
+h1,h2,.btn{font-family:Changa,sans-serif;line-height:1.1}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.page{width:min(920px,calc(100% - 24px));margin:0 auto;background:var(--night);box-shadow:0 0 60px #0008;min-height:100vh;display:flex;flex-direction:column}
+section{padding:28px clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border:0;background:var(--teal);color:var(--night);font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:#fff}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px #fff;color:#fff}
 
-<!-- Global site tag (gtag.js) - Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134416508-1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:16px;border-bottom:1px solid var(--line)}
+.top img{width:150px;height:auto;display:block}
+.top a.steam{font:700 16px Changa,sans-serif;text-decoration:none}
 
-  gtag('config', 'UA-134416508-1');
-</script>
+.eyebrow{font:700 15px Changa,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.head h1{font-size:clamp(34px,6vw,56px);margin:6px 0 8px;text-wrap:balance}
+.meta{color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 18px}
+.meta b{color:var(--ink);font-weight:normal}
 
-    <link rel="stylesheet" href="style.css">
+.play{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 32px;padding:22px 24px;background:var(--deep);border-left:4px solid var(--teal)}
+.play h2{font-size:24px;margin-bottom:10px}
+.play ol{padding-left:1.3em;color:var(--soft)}
+.play ol li{margin:4px 0}
+.play ol b{color:var(--ink);font-weight:normal;font-family:Changa,sans-serif;letter-spacing:.03em}
+.play .actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;justify-content:center}
+.play .new{font-size:15px;color:var(--dim)}
 
-    <style>* {padding: 0; margin: 0}
-    </style>
-  </head>
-  <body>
-    <div class="stuff">
-    <h1 id='title'></h1>
-    <p id='level-name'></p>
-    <p id='discoverer'></p>
-    <p style="display:none;" class="centered"  id="copy-button"><a class="btn" href="javascript: void(0);" onClick="copyToClipboard()">Copy URL</a></p>
+.mapbar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:12px}
+.mapbar h2{font-size:28px}
+.toggle{display:inline-flex;align-items:center;gap:8px;color:var(--soft);cursor:pointer;user-select:none}
+.toggle input{width:18px;height:18px;accent-color:var(--teal)}
+.mapbox{position:relative;overflow-x:auto;background:#12032a;border:1px solid var(--line)}
+canvas{display:block}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--night);font-size:14px;line-height:1.3;padding:4px 8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px));display:none}
+.legend{list-style:none;padding:0;margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 16px;font-size:15px;color:var(--soft)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend canvas{flex:none}
+.legend .n{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
 
-    <div id='loading' class="centered">
-      <p>LOADING LEVEL...</p>
-    </div>
-    <h2>🏆 FASTEST ROBOTS</h2>
-    <table id='highscores'>
-    </table>
-    <div id="error" style="display:none;" class="centered">
-      <p style="color: rgba(255,0,0,0.8);">404 - LEVEL NOT FOUND</p>
-    </div>
-    <canvas id="map" width="640" height="480"></canvas>
-    <div id="info" style="display:none;margin-top:5vw;">
-      <h2>How can I play this level? 🎮</h2>
-      <ol>
-        <li>Buy <a href="https://store.steampowered.com/app/1029220/Terraforming_Earth/" target="_blank">Terraforming Earth</a> on Steam!</li>
-        <li>Copy the URL to clipboard</li>
-        <li>Start the game! Level will load automatically.</li>
-      </ol>
-      <div class="centered">
-        <a class="btn" href="javascript: void(0);" onClick="copyToClipboard()">Copy URL</a>
-        <br>
-        <br>
-        <img width="585" src="loading.png">
+.records h2{font-size:28px;margin-bottom:4px}
+.records .soft{color:var(--soft);margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:baseline}
+th{font:700 14px Changa,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+td.rank{width:2.5em;color:var(--dim);font-variant-numeric:tabular-nums}
+td.score{font:700 20px Changa,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.how{color:var(--dim);font-size:15px}
+.empty{padding:22px;background:var(--deep);color:var(--soft);text-align:center}
+.empty b{display:block;color:var(--ink);font:700 22px Changa,sans-serif;margin-bottom:4px}
+
+.newbie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;align-items:center;background:var(--deep);margin-top:8px}
+.newbie img{width:100%;display:block}
+.newbie h2{font-size:28px;margin-bottom:8px}
+.newbie p{color:var(--soft);margin-bottom:16px}
+
+.status{padding:60px 20px;text-align:center;color:var(--soft)}
+.status b{display:block;font:700 30px Changa,sans-serif;color:var(--ink);margin-bottom:8px}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+footer{margin-top:auto;border-top:1px solid var(--line);padding:20px clamp(16px,4vw,40px) 32px;font-size:15px;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px 24px}
+footer span{margin-right:auto}
+
+@media(max-width:700px){
+  .play,.newbie{grid-template-columns:minmax(0,1fr)}
+  .top a.steam{display:none}
+  td.how{display:none}
+}
+@media(prefers-reduced-motion:reduce){.dots::after{animation:none;content:"..."}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <a href="/"><img src="2.0/logo.webp" width="1000" height="538" alt="Terraforming Earth"></a>
+  <a class="steam" href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam →</a>
+</header>
+
+<main id="main">
+  <div class="status" id="status" role="status"><b class="dots">Loading the level</b>Asking the robots for the map</div>
+
+  <div id="level" hidden>
+    <section class="head">
+      <p class="eyebrow" id="eyebrow">Shared level</p>
+      <h1 id="name"></h1>
+      <p class="meta" id="meta"></p>
+
+      <div class="play">
+        <div>
+          <h2>Play this level</h2>
+          <ol>
+            <li>Copy the link to this page.</li>
+            <li>Start Terraforming Earth, or switch back to it. It reads the link from your clipboard.</li>
+            <li>Pick <b id="menu-entry">PLAY THIS LEVEL</b> in the main menu.</li>
+          </ol>
+        </div>
+        <div class="actions">
+          <button class="btn" id="copy" type="button">Copy the link</button>
+          <a class="btn ghost" href="steam://run/1029220">Start the game</a>
+          <p class="new">Don't have it? <a href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam</a>, Windows and Mac.</p>
+        </div>
       </div>
+    </section>
+
+    <section>
+      <div class="mapbar">
+        <h2>The map</h2>
+        <label class="toggle"><input type="checkbox" id="wiring"> Show the wiring (spoilers)</label>
+      </div>
+      <div class="mapbox" id="mapbox">
+        <canvas id="map" role="img" aria-label="Map of the level"></canvas>
+        <div class="tip" id="tip"></div>
+      </div>
+      <ul class="legend" id="legend" aria-label="What's in the level"></ul>
+    </section>
+
+    <section class="records">
+      <h2>🏆 Fastest robots</h2>
+      <p class="soft">Lowest score wins: seconds on the clock, plus 30 for every robot lost, divided by the share of trash collected.</p>
+      <div id="records"><p class="dots" style="color:var(--dim)">Loading the records</p></div>
+    </section>
+  </div>
+
+  <section class="newbie" id="newbie">
+    <a href="/"><img src="2.0/levels.webp" alt="Four different levels, with lines from each switch to what it opens" loading="lazy"></a>
+    <div>
+      <h2>New to Terraforming Earth?</h2>
+      <p>Three robots, a dead planet, and puzzles that never repeat. Every level is generated, and the good ones get shared like this one. Play alone or fill the couch.</p>
+      <a class="btn" href="https://store.steampowered.com/app/1029220/Terraforming_Earth/">Get it on Steam</a>
     </div>
-    <div class="copyright">
-      <p class="centered">Copyright 2018-2019, Andras Csibi. All rights reserved.</p>
-    </div>
-    <script>
+  </section>
+</main>
 
-var levelId = window.location.hash.substring(1);
-var canvas = document.getElementById('map');
-var title = document.getElementById('title');
-var levelName = document.getElementById('level-name');
-var discoverer = document.getElementById('discoverer');
-var copyButton = document.getElementById('copy-button');
-var highscoreList = document.getElementById('highscores');
-var info = document.getElementById('info');
-var error = document.getElementById('error');
-var loading = document.getElementById('loading');
-var ctx = canvas.getContext("2d");
+<footer>
+  <span>© 2018–2026 Andras Csibi</span>
+  <a href="/">Home</a>
+  <a href="players">Top players</a>
+  <a href="https://discord.gg/cHT4f24">Discord</a>
+</footer>
+</div>
 
-var width = 900;
-canvas.width = width;
-canvas.height = Math.floor(width * 0.6);
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzW2lCgqLhFLacSgqDWXTdEnlYCkw-huX30jrf9olAcUbzFRog/exec?'
+const levelId = decodeURIComponent(location.hash.slice(1)).trim()
+const $ = id => document.getElementById(id)
 
-function copyToClipboard() {
-  const str = window.location.href;
-  const el = document.createElement('textarea');  // Create a <textarea> element
-  el.value = str;                                 // Set its value to the string that you want copied
-  el.setAttribute('readonly', '');                // Make it readonly to be tamper-proof
-  el.style.position = 'absolute';
-  el.style.left = '-9999px';                      // Move outside the screen to make it invisible
-  document.body.appendChild(el);                  // Append the <textarea> element to the HTML document
-  const selected =
-    document.getSelection().rangeCount > 0        // Check if there is any content selected previously
-      ? document.getSelection().getRangeAt(0)     // Store selection if found
-      : false;                                    // Mark as false to know no selection existed before
-  el.select();                                    // Select the <textarea> content
-  document.execCommand('copy');                   // Copy - only works as a result of a user action (e.g. click events)
-  document.body.removeChild(el);                  // Remove the <textarea> element
-  if (selected) {                                 // If a selection existed before copying
-    document.getSelection().removeAllRanges();    // Unselect everything on the HTML document
-    document.getSelection().addRange(selected);   // Restore the original selection
+// Level id = version-seed-levelNumber-mission-theme-tech (src/gen/MapCodec.lua in the game).
+const MISSIONS = {t: 'Terraforming', p: 'Collect plastic', m: 'Collect metal', h: 'Increase production',
+  s: 'Sampling', b: 'Suspend GERI', l: 'Atomio Labs', u: 'Patient Zero'}
+const THEMES = {m: 'Forest', b: 'Boreal', s: 'Savanna', t: 'Tropical', i: 'Industrial', l: 'Lab', c: 'Ceres'}
+const GROUND = {m: '#4f7d40', b: '#4d7468', s: '#a07e4c', t: '#3e8a5d', i: '#6c6782', l: '#5b6e8c', c: '#80695a'}
+
+const ROBOTS = {
+  T: {name: 'Opi', color: '#2b8fc4', letter: 'O'},
+  G: {name: 'Curi', color: '#f28c00', letter: 'C'},
+  S: {name: 'Spiri', color: '#c64aa3', letter: 'S'},
+}
+const OWNER = {tim: 'T', gram: 'G', spac: 'S'}
+const OBJECTIVE = {
+  tim: ['🖨', 'Matter printer to hack (Opi)'], gram: ['🧪', 'Sample (Curi)'], spac: ['🌱', 'Terraformer spot (Spiri)'],
+  t: ['🌱', 'Terraformer spot'], h: ['🖨', 'Matter printer to hack'], s: ['🧪', 'Sample'], l: ['💾', 'Synth logs'],
+  u: ['🏚', 'Flat: patient zero hides in one'], b: ['🔴', 'GERI'],
+}
+
+const RED = '#ff5470', GOLD = '#ffd34d'
+function triggerColor(id) { return id == null ? '#d9cff0' : `hsl(${(id * 137.508) % 360} 90% 64%)` }
+
+// One painter per tile symbol. x, y: the tile's top-left corner; s: tile size; o: {prop, trig}.
+function tri(c, ax, ay, bx, by, cx, cy) { c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.lineTo(cx, cy); c.fill() }
+const PAINT = {
+  'H'(c, x, y, s) { c.fillStyle = '#c9a46a'; c.fillRect(x + s * .15, y, s * .14, s); c.fillRect(x + s * .71, y, s * .14, s); c.fillRect(x + s * .15, y + s * .42, s * .7, s * .14) },
+  ','(c, x, y, s) { c.fillStyle = '#b9a6d6'; c.fillRect(x, y, s, s * .22) },
+  '~'(c, x, y, s) { c.fillStyle = '#b9a6d6'; c.fillRect(x, y, s * .4, s * .22); c.fillRect(x + s * .55, y + s * .08, s * .45, s * .22) },
+  '-'(c, x, y, s, o) { c.fillStyle = triggerColor(o.trig); c.fillRect(x - s * .5, y + s * .55, s * 2, s * .3) },
+  'x'(c, x, y, s) { c.fillStyle = RED; tri(c, x, y + s, x + s / 2, y + s * .25, x + s, y + s) },
+  'X'(c, x, y, s, o) { c.fillStyle = RED; tri(c, x, y + s, x + s / 2, y + s * .35, x + s, y + s); c.fillStyle = triggerColor(o.trig); c.fillRect(x, y + s * .85, s, s * .15) },
+  'v'(c, x, y, s) { c.fillStyle = RED; tri(c, x + s * .1, y, x + s / 2, y + s * .75, x + s * .9, y) },
+  'b'(c, x, y, s, o) {
+    const p = o.prop || {}, k = p.boss ? 1.6 : 1
+    c.fillStyle = p.boss ? '#ff2a4a' : RED
+    c.fillRect(x + s * (.5 - .45 * k), y + s * (1 - .6 * k), s * .9 * k, s * .6 * k)
+    if (p.turret) { c.fillStyle = '#fff'; c.fillRect(x + s * .42, y + s * .15, s * .16, s * .3) }
+  },
+  'y'(c, x, y, s) { c.fillStyle = RED; c.beginPath(); c.arc(x + s / 2, y + s * .55, s * .3, 0, 7); c.fill(); c.fillRect(x, y + s * .12, s, s * .12) },
+  'o'(c, x, y, s) { c.fillStyle = '#d6a35c'; c.fillRect(x + s * .08, y + s * .16, s * .84, s * .84); c.strokeStyle = '#8a5f2a'; c.lineWidth = Math.max(1, s * .08); c.strokeRect(x + s * .2, y + s * .28, s * .6, s * .6) },
+  'k'(c, x, y, s) { c.fillStyle = GOLD; c.beginPath(); c.arc(x + s * .35, y + s * .5, s * .25, 0, 7); c.fill(); c.fillRect(x + s * .45, y + s * .42, s * .5, s * .16) },
+  'D'(c, x, y, s) { c.fillStyle = '#6b4a12'; c.fillRect(x + s * .1, y - s, s * .8, s * 2); c.strokeStyle = GOLD; c.lineWidth = Math.max(1, s * .14); c.strokeRect(x + s * .1, y - s, s * .8, s * 2) },
+  '\\'(c, x, y, s, o) { c.strokeStyle = triggerColor(o.trig); c.lineWidth = Math.max(1.5, s * .16); c.beginPath(); c.moveTo(x + s * .5, y + s); c.lineTo(x + s * .2, y + s * .3); c.stroke(); c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(x + s * .2, y + s * .3, s * .2, 0, 7); c.fill() },
+  '_'(c, x, y, s, o) { c.fillStyle = triggerColor(o.trig); c.fillRect(x - s * .1, y + s * .72, s * 1.2, s * .28) },
+  '|'(c, x, y, s, o) { c.fillStyle = triggerColor(o.trig); c.globalAlpha = .35; c.fillRect(x + s * .2, y - s * 2, s * .6, s * 3); c.globalAlpha = 1; c.fillRect(x + s * .38, y - s * 2, s * .24, s * 3) },
+  'U'(c, x, y, s, o) {
+    if (o.prop && o.prop.electric) { c.strokeStyle = GOLD; c.lineWidth = Math.max(1, s * .14); c.beginPath(); c.moveTo(x + s * .6, y); c.lineTo(x + s * .3, y + s * .5); c.lineTo(x + s * .7, y + s * .5); c.lineTo(x + s * .4, y + s); c.stroke() }
+    else { c.fillStyle = '#6fd3ff'; for (const [dx, dy] of [[.25, .2], [.65, .45], [.35, .7]]) { c.beginPath(); c.arc(x + s * dx, y + s * dy, s * .14, 0, 7); c.fill() } c.fillRect(x, y + s * .88, s, s * .12) }
+  },
+  'h'(c, x, y, s) { c.fillStyle = '#9c7b5b'; c.fillRect(x, y + s * .55, s, s * .45); c.fillStyle = '#6d533b'; c.fillRect(x + s * .48, y + s * .55, s * .08, s * .45) },
+  'w'(c, x, y, s) { c.fillStyle = '#9c7b5b'; c.fillRect(x + s * .15, y - s, s * .7, s * 2); c.fillStyle = '#6d533b'; c.fillRect(x + s * .15, y - s * .05, s * .7, s * .1) },
+  '$'(c, x, y, s) { c.fillStyle = '#7fd4ff'; c.beginPath(); c.arc(x + s / 2, y + s, s * .45, Math.PI, 0); c.fill() },
+  '#'(c, x, y, s) { c.fillStyle = '#c4ccd8'; c.beginPath(); c.arc(x + s / 2, y + s, s * .45, Math.PI, 0); c.fill() },
+  '4'(c, x, y, s) { c.fillStyle = '#5fe08a'; c.fillRect(x + s * .25, y + s * .25, s * .5, s * .75); c.fillRect(x + s * .4, y + s * .12, s * .2, s * .15) },
+  '*'(c, x, y, s) { c.fillStyle = '#ff9df5'; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .2 : s * .5, a = i * Math.PI / 5 - Math.PI / 2; c.lineTo(x + s / 2 + r * Math.cos(a), y + s * .5 + r * Math.sin(a)) } c.fill() },
+  'P'(c, x, y, s) { c.strokeStyle = '#4ccae3'; c.lineWidth = Math.max(1, s * .12); c.strokeRect(x - s * .3, y - s * .6, s * 1.6, s * 1.1) },
+  'M'(c, x, y, s) { c.strokeStyle = '#d9cff0'; c.lineWidth = Math.max(1, s * .12); c.strokeRect(x + s * .1, y + s * .1, s * .8, s * .8); c.fillStyle = '#d9cff0'; c.fillRect(x + s * .1, y + s * .45, s * .8, s * .1) },
+}
+
+// Robots, exit and objectives are pins, bigger than a tile, drawn on top.
+function pinRadius(s) { return Math.max(s * 1.15, 9) }
+function drawPin(c, cx, cy, r, fill, text, color) {
+  c.fillStyle = fill; c.strokeStyle = '#12032a'; c.lineWidth = Math.max(1.5, r * .18)
+  c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.stroke()
+  c.fillStyle = color || '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.font = `700 ${Math.round(r * 1.15)}px Changa, sans-serif`; c.fillText(text, cx, cy + r * .06)
+}
+function pinFor(ch, prop, mission) {
+  if (ROBOTS[ch]) return {fill: ROBOTS[ch].color, text: ROBOTS[ch].letter, label: ROBOTS[ch].name + ' starts here'}
+  if (ch === 'E') return {fill: '#4ccae3', text: '⇧', color: '#12032a', label: 'Exit: get every robot here'}
+  if (ch === 'B') {
+    const owner = prop && prop.owner
+    const [icon, label] = OBJECTIVE[owner] || OBJECTIVE[mission] || ['⭐', 'Objective']
+    return {fill: owner && OWNER[owner] ? ROBOTS[OWNER[owner]].color : '#efe8fb', text: icon, label}
   }
-};
+}
+
+const NAMES = {
+  'H': 'Ladder', ',': 'Jump-through platform', '~': 'Collapsing bridge', '-': 'Elevator',
+  'x': 'Spikes', 'X': 'Retractable spikes', 'v': 'Turret', 'b': 'Mower', 'y': 'Drone', 'o': 'Box',
+  'k': 'Key', 'D': 'Locked door', '\\': 'Lever', '_': 'Pressure plate', '|': 'Force-field gate',
+  'U': 'Water leak', 'h': 'Breakable hatch', 'w': 'Breakable wall', '$': 'Plastic', '#': 'Metal',
+  '4': 'Battery', '*': 'Powerup', 'P': 'Billboard', 'M': 'Vent',
+}
+function nameOf(ch, prop) {
+  prop = prop || {}
+  if (ch === 'b') return prop.boss ? 'The boss' : prop.turret ? 'Sentry' : 'Mower'
+  if (ch === 'U' && prop.electric) return 'Electric sparks'
+  if (ch === 'v' && prop.array) return 'Turret curtain'
+  return NAMES[ch]
+}
+// Robots and goals first, then what kills you, what opens things, how to get around, and what to pick up.
+const LEGEND_ORDER = ['T', 'G', 'S', 'E', 'B', 'M', 'b', 'y', 'v', 'x', 'X', 'U', 'k', 'D', '\\', '_', '|', 'H', ',', '-', '~', 'h', 'w', 'o', '$', '#', '4', '*', 'P']
+const CONTROLS = new Set(['\\', '_', 'k']), CONTROLLED = new Set(['|', 'X', 'v', 'D', '-', 'U', 'h', 'w'])
+
+let level = null
+
+function parse(data) {
+  const tiles = data.tiles, w = tiles[0].length, h = tiles.length
+  const props = {}, trig = {}
+  for (const [i, p] of data.props || []) props[i] = p
+  for (const [i, t] of data.triggers || []) trig[i] = t
+  // Crop the empty sky and sides so the level gets the room.
+  let r0 = h, r1 = 0, c0 = w, c1 = 0
+  tiles.forEach((line, i) => { for (let j = 0; j < w; j++) if (line[j] !== ' ') { r0 = Math.min(r0, i); r1 = Math.max(r1, i); c0 = Math.min(c0, j); c1 = Math.max(c1, j) } })
+  if (r0 > r1) { r0 = 0; r1 = h - 1; c0 = 0; c1 = w - 1 }
+  r0 = Math.max(0, r0 - 2); c0 = Math.max(0, c0 - 1); r1 = Math.min(h - 1, r1 + 1); c1 = Math.min(w - 1, c1 + 1)
+  const cells = []
+  tiles.forEach((line, i) => { for (let j = 0; j < w; j++) {
+    const ch = line[j]
+    if (ch === ' ' || ch === '0' || ch === '.') continue
+    const idx = i * w + j + 1   // the game's tile indices count from 1
+    cells.push({ch, i, j, prop: props[idx], trig: trig[idx]})
+  } })
+  return {tiles, w, h, r0, r1, c0, c1, cells}
+}
+
+function solid(L, i, j) { return i >= 0 && i < L.h && L.tiles[i][j] === '.' }
+
+function drawMap() {
+  if (!level) return
+  const L = level, canvas = $('map'), box = $('mapbox')
+  const cols = L.c1 - L.c0 + 1, rows = L.r1 - L.r0 + 1
+  const s = Math.max(box.clientWidth / cols, 7)   // narrow screens scroll sideways instead of shrinking to dust
+  const W = s * cols, H = s * rows, dpr = window.devicePixelRatio || 1
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px'
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr)
+  const c = canvas.getContext('2d')
+  c.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const snap = v => Math.round(v * dpr) / dpr
+  const X = j => snap((j - L.c0) * s), Y = i => snap((i - L.r0) * s)
+  L.s = s
+
+  const sky = c.createLinearGradient(0, 0, 0, H)
+  sky.addColorStop(0, '#12032a'); sky.addColorStop(1, '#221046')
+  c.fillStyle = sky; c.fillRect(0, 0, W, H)
+
+  // Ground, with a lighter lip wherever it meets the air above.
+  const ground = GROUND[L.theme] || '#6c6782'
+  for (let i = L.r0; i <= L.r1; i++) for (let j = L.c0; j <= L.c1; j++) {
+    if (!solid(L, i, j)) continue
+    c.fillStyle = ground; c.fillRect(X(j), Y(i), X(j + 1) - X(j), Y(i + 1) - Y(i))
+    if (!solid(L, i - 1, j)) { c.fillStyle = '#ffffff40'; c.fillRect(X(j), Y(i), X(j + 1) - X(j), Math.max(1, s * .18)) }
+  }
+
+  L.pins = []
+  for (const cell of L.cells) {
+    const pin = pinFor(cell.ch, cell.prop, L.mission)
+    if (pin) { const r = pinRadius(s); L.pins.push({...pin, cx: X(cell.j) + s / 2, cy: Y(cell.i) + s - r, r}); continue }
+    const paint = PAINT[cell.ch]
+    if (paint) { c.save(); paint(c, X(cell.j), Y(cell.i), s, cell); c.restore() }
+  }
+
+  if ($('wiring').checked) {
+    const groups = {}
+    for (const cell of L.cells) if (cell.trig != null) (groups[cell.trig] = groups[cell.trig] || []).push(cell)
+    c.setLineDash([s * .6, s * .4]); c.lineWidth = Math.max(1.5, s * .2); c.globalAlpha = .9
+    for (const [id, g] of Object.entries(groups)) {
+      c.strokeStyle = triggerColor(+id)
+      for (const a of g) if (CONTROLS.has(a.ch)) for (const b of g) if (CONTROLLED.has(b.ch)) {
+        c.beginPath(); c.moveTo(X(a.j) + s / 2, Y(a.i) + s / 2); c.lineTo(X(b.j) + s / 2, Y(b.i) + s / 2); c.stroke()
+      }
+    }
+    c.setLineDash([]); c.globalAlpha = 1
+  }
+
+  for (const p of L.pins) drawPin(c, p.cx, p.cy, p.r, p.fill, p.text, p.color)
+}
+
+function legendIcon(ch, prop) {
+  const s = 14, k = document.createElement('canvas'), dpr = window.devicePixelRatio || 1
+  k.width = k.height = 28 * dpr; k.style.width = k.style.height = '28px'
+  const c = k.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const pin = pinFor(ch, prop, level.mission)
+  if (pin) drawPin(c, 14, 14, 11, pin.fill, pin.text, pin.color)
+  else { c.translate(7, 7); PAINT[ch](c, 0, 0, s, {prop, trig: null}) }
+  return k
+}
+
+function buildLegend() {
+  const seen = new Map()
+  for (const cell of level.cells) {
+    if (!PAINT[cell.ch] && !pinFor(cell.ch, cell.prop, level.mission)) continue
+    const pin = pinFor(cell.ch, cell.prop, level.mission)
+    const label = pin ? (ROBOTS[cell.ch] ? ROBOTS[cell.ch].name : pin.label) : nameOf(cell.ch, cell.prop)
+    if (!label) continue
+    const e = seen.get(label) || {cell, n: 0}
+    e.n++; seen.set(label, e)
+  }
+  const ul = $('legend'); ul.textContent = ''
+  const rank = e => { const k = LEGEND_ORDER.indexOf(e[1].cell.ch); return k < 0 ? 99 : k }
+  for (const [label, {cell, n}] of [...seen].sort((a, b) => rank(a) - rank(b))) {
+    const li = document.createElement('li')
+    li.append(legendIcon(cell.ch, cell.prop), document.createTextNode(label))
+    if (n > 1 && !ROBOTS[cell.ch]) { const b = document.createElement('span'); b.className = 'n'; b.textContent = '×' + n; li.append(b) }
+    ul.append(li)
+  }
+}
+
+// What's under the pointer.
+function hover(e) {
+  const tip = $('tip'), L = level
+  if (!L || !L.s) return
+  const rect = $('map').getBoundingClientRect(), px = e.clientX - rect.left, py = e.clientY - rect.top
+  let text = null
+  for (const p of L.pins || []) if (Math.hypot(px - p.cx, py - p.cy) <= p.r + 2) text = p.label
+  if (!text) {
+    const j = Math.floor(px / L.s) + L.c0, i = Math.floor(py / L.s) + L.r0
+    const cell = L.cells.find(c => c.i === i && c.j === j)
+    if (cell) text = nameOf(cell.ch, cell.prop)
+  }
+  if (!text) { tip.style.display = 'none'; return }
+  const box = $('mapbox').getBoundingClientRect()
+  tip.textContent = text; tip.style.display = 'block'
+  tip.style.left = (e.clientX - box.left + $('mapbox').scrollLeft) + 'px'
+  tip.style.top = (e.clientY - box.top) + 'px'
+}
+
+function fail(title, text) {
+  $('level').hidden = true
+  const st = $('status'); st.hidden = false; st.textContent = ''
+  const b = document.createElement('b'); b.textContent = title
+  st.append(b, document.createTextNode(text))
+}
+
+// The backend answers by JSONP: it calls back the global it was given.
+function jsonp(params, onError) {
+  const s = document.createElement('script')
+  s.src = API + params
+  s.onerror = onError
+  document.head.appendChild(s)
+}
+
+let mapDone = false
+function mapLoaded(data) {
+  mapDone = true
+  if (!data || !Array.isArray(data.tiles) || !data.tiles.length) return fail('Level not found', 'Nobody has played this one yet, or the link got cut short. Check that it ends in something like #13-223895754-8-u-i-25.')
+  const t = levelId.split('-')
+  level = parse(data)
+  level.mission = t[3]; level.theme = t[4]
+  const name = data.name || 'Unnamed level'
+  document.title = name + ' · Terraforming Earth'
+  $('name').textContent = name
+  $('menu-entry').textContent = 'PLAY ' + name.toUpperCase()
+  $('eyebrow').textContent = [MISSIONS[t[3]], THEMES[t[4]]].filter(Boolean).join(' · ') || 'Shared level'
+  const meta = $('meta'); meta.textContent = ''
+  const bits = [['Level', t[2]]]
+  if (data.discoverer) bits.push(['Found by', data.discoverer, 'players#' + encodeURIComponent(data.discoverer)])
+  bits.push(['ID', levelId])
+  for (const [k, v, href] of bits) {
+    const span = document.createElement('span'), b = document.createElement(href ? 'a' : 'b')
+    b.textContent = v; if (href) b.href = href
+    span.append(k + ' ', b); meta.append(span)
+  }
+  $('status').hidden = true
+  $('level').hidden = false
+  drawMap(); buildLegend()
+}
 
 function highscoresLoaded(data) {
-  if (data.length === 0) {
-    var tr = document.createElement('tr');
-    tr.innerHTML = `<td><strong>Be the first to set a record!</strong></td>`
-    highscoreList.appendChild(tr);
+  const box = $('records'); box.textContent = ''
+  if (!Array.isArray(data) || !data.length) {
+    box.innerHTML = '<div class="empty"><b>No records yet</b>Nobody has finished this level. Be the first.</div>'
+    return
   }
-  for (var i = 0; i < Math.min(18, data.length); i++) {
-    var player = data[i].username
-    var score = data[i].score ? data[i].score.toFixed(1) : ''
-    var coll = data[i].collection
-    var collection = coll ?
-        (coll == 1 ? 'all trash collected': ((coll*100).toFixed(0) + '% collected')) :
-        "no trash collected"
-    var explanation = collection + ' in ' + data[i].time.toFixed() + ' sec'
-    if (data[i].deadCount && data[i].deadCount > 0) {
-      explanation += ' + ' + data[i].deadCount.toFixed() + '*30 sec penalty'
-      explanation += ' (' + data[i].deadCount.toFixed() + ' lost robot' + (data[i].deadCount == 1 ? '' : 's') + ')'
-    }
-    var tr = document.createElement('tr');
-    tr.innerHTML = `<td><strong>${player}</strong></td><td>${score}</td><td class="highscore-explanation">${explanation}</td>`
-    highscoreList.appendChild(tr);
-  }
+  const table = document.createElement('table')
+  table.innerHTML = '<thead><tr><th></th><th>Player</th><th>Score</th><th>How</th></tr></thead>'
+  const tbody = document.createElement('tbody')
+  data.slice(0, 20).forEach((row, i) => {
+    const tr = document.createElement('tr')
+    const cell = (cls, content) => { const td = document.createElement('td'); if (cls) td.className = cls; td.append(content); tr.append(td); return td }
+    cell('rank', ['🥇', '🥈', '🥉'][i] || String(i + 1))
+    if (row.username) { const a = document.createElement('a'); a.textContent = row.username; a.href = 'players#' + encodeURIComponent(row.username); cell('', a) }
+    else cell('how', 'Anonymous')
+    cell('score', row.score != null ? Number(row.score).toFixed(1) : '–')
+    const how = []
+    const coll = row.collection
+    how.push(coll >= 1 ? 'all the trash' : coll ? Math.round(coll * 100) + '% of the trash' : 'no trash')
+    if (row.time != null) how.push(Math.round(row.time) + ' s')
+    if (row.deadCount > 0) how.push(row.deadCount + (row.deadCount == 1 ? ' robot' : ' robots') + ' lost')
+    cell('how', how.join(' · '))
+    tbody.append(tr)
+  })
+  table.append(tbody); box.append(table)
 }
 
-function mapLoaded(data) {
-  loading.style.display = 'none';
-  if (!data.tiles) {
-    error.style.display = 'block';
-    return;
+async function copyLink() {
+  const btn = $('copy'), url = location.href
+  try { await navigator.clipboard.writeText(url) }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'
+    document.body.append(t); t.select(); document.execCommand('copy'); t.remove()
   }
-  info.style.display = 'block';
-  copyButton.style.display = 'block';
-  var w = data.tiles[0].length;
-  var h = data.tiles.length+1;
-  var W = Math.ceil(canvas.width/w);
-  var H = Math.ceil(canvas.height/h);
-  // ctx.fillStyle = "#c79d6f";
-  // ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  levelName.innerHTML = '<strong>' + data.name + '</strong>';
-  discoverer.innerHTML = 'Discovered by <strong>' + data.discoverer + '</strong>';
-
-  const COLORS = {
-    T: '#1c729d',
-    G: '#f28c00',
-    S: '#a33383',
-    B: '#3f7e00',
-    E: '#3f7e00',
-  }
-
-  const LABELS = {
-    exit: '⏫',
-    spac: '🌱',
-    tim: '🖥',
-    gram: '✨',
-  }
-
-  var props = data.props.reduce((memo, val) => {
-    memo['p'+val[0]] = val[1]
-    return memo
-  }, {})
-  console.log(props)
-
-  data.tiles.forEach((line, i) => {
-    line.split('').forEach((char, j) => {
-      var prop = props['p'+(i*w+j+1)]
-      if (char === '.') {
-        ctx.fillStyle = "#271e21";
-        ctx.fillRect(j*W, i*H, W, H);
-      }
-      if (COLORS[char]) {
-        ctx.beginPath();
-        var color = COLORS[char];
-        if (char === 'B') {
-          var owner = prop.owner
-          color = COLORS[owner[0].toUpperCase()];
-        }
-        ctx.fillStyle = color;
-        ctx.arc(j*W + W/2, i*H, W/2, 0, 2*Math.PI);
-        ctx.fill();
-      }
-      if (char === 'B') {
-        ctx.font = '18px sans-serif';
-        var owner = prop.owner
-        ctx.fillStyle = COLORS[owner[0].toUpperCase()];
-        ctx.fillText(LABELS[owner], j*W, i*H - H);
-      }
-      if (char === 'E') {
-        ctx.font = '18px sans-serif';
-        ctx.fillStyle = '#3f7e00';
-        ctx.fillText(LABELS.exit, j*W, i*H - H);
-      }
-
-    });
-  });
+  btn.textContent = 'Copied ✓ Now start the game'
+  setTimeout(() => { btn.textContent = 'Copy the link' }, 4000)
 }
 
-var idTokens = levelId.split('-');
-var message = 'WORLD ' + idTokens[1] + ' - LEVEL ' + idTokens[2];
-title.innerText = message;
+$('copy').onclick = copyLink
+$('wiring').onchange = drawMap
+$('map').addEventListener('pointermove', hover)
+$('map').addEventListener('pointerdown', hover)
+$('map').addEventListener('pointerleave', () => { $('tip').style.display = 'none' })
+let resizeTimer
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawMap, 100) })
+addEventListener('hashchange', () => location.reload())
+document.fonts && document.fonts.ready.then(() => drawMap())
 
-var jsonp = params => {
-  var script = document.createElement('script');
-  script.src = 'https://script.google.com/macros/s/AKfycbzW2lCgqLhFLacSgqDWXTdEnlYCkw-huX30jrf9olAcUbzFRog/exec?'+params;
-  document.getElementsByTagName('head')[0].appendChild(script);
+if (!/^\d+(\.\d+)*-\d+-\d+-[a-z]-[a-z]-\d+$/.test(levelId)) {
+  fail('No level in this link', 'A shared level link ends in the level\'s ID, like terraforming.earth/map#13-223895754-8-u-i-25. In the game, a level\'s share button copies one for you.')
+} else {
+  const down = () => fail('Can\'t reach the level server', 'Try again in a minute.')
+  jsonp('callback=mapLoaded&action=load_map&level_id=' + encodeURIComponent(levelId), down)
+  jsonp('callback=highscoresLoaded&action=get_highscores&level_id=' + encodeURIComponent(levelId), () => highscoresLoaded([]))
+  setTimeout(() => { if (!mapDone) down() }, 20000)
 }
-
-jsonp('callback=mapLoaded&action=load_map&level_id=' + levelId)
-jsonp('callback=highscoresLoaded&action=get_highscores&level_id=' + levelId)
-
-
-    </script>
-  </div>
-  </body>
+</script>
+</body>
 </html>
