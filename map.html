@@ -154,7 +154,7 @@ footer span{margin-right:auto}
 <footer>
   <span>© 2018–2026 Andras Csibi</span>
   <a href="/">Home</a>
-  <a href="players">Top players</a>
+  <a href="players">Best operators</a>
   <a href="https://discord.gg/cHT4f24">Discord</a>
 </footer>
 </div>
@@ -275,7 +275,8 @@ function parse(data) {
     // '*' is a perk station (EPA sensor station, S.C.F. comms tower): campaign only, a shared level never has one
     if (ch === ' ' || ch === '0' || ch === '.' || ch === '*') continue
     const idx = i * w + j + 1   // the game's tile indices count from 1
-    const lift = (props[idx] && props[idx].height) || 0   // keys and plates on shelves: Items:newItem in the game
+    // keys and plates on shelves (Items:newItem in the game); drones fly a tile above their spot
+    const lift = (props[idx] && props[idx].height) || (ch === 'y' ? 1 : 0)
     cells.push({ch, i: i - lift, j, prop: props[idx], trig: trig[idx]})
   } })
   return {tiles, w, h, r0, r1, c0, c1, cells}
