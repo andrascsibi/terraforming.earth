@@ -111,7 +111,7 @@ footer span{margin-right:auto}
           <ol>
             <li>Copy the link to this page.</li>
             <li>Start Terraforming Earth, or switch back to it. It reads the link from your clipboard.</li>
-            <li>Pick <b id="menu-entry">PLAY THIS LEVEL</b> in the main menu.</li>
+            <li>A <b>LOAD SHARED LEVEL</b> popup shows <b id="popup-title">WORLD … - LEVEL …</b>. Pick <b>PLAY</b>.</li>
           </ol>
         </div>
         <div class="actions">
@@ -217,7 +217,6 @@ const PAINT = {
   '$'(c, x, y, s) { c.fillStyle = '#7fd4ff'; c.beginPath(); c.arc(x + s / 2, y + s, s * .45, Math.PI, 0); c.fill() },
   '#'(c, x, y, s) { c.fillStyle = '#c4ccd8'; c.beginPath(); c.arc(x + s / 2, y + s, s * .45, Math.PI, 0); c.fill() },
   '4'(c, x, y, s) { c.fillStyle = '#5fe08a'; c.fillRect(x + s * .25, y + s * .25, s * .5, s * .75); c.fillRect(x + s * .4, y + s * .12, s * .2, s * .15) },
-  '*'(c, x, y, s) { c.fillStyle = '#ff9df5'; c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .2 : s * .5, a = i * Math.PI / 5 - Math.PI / 2; c.lineTo(x + s / 2 + r * Math.cos(a), y + s * .5 + r * Math.sin(a)) } c.fill() },
   'P'(c, x, y, s) { c.strokeStyle = '#4ccae3'; c.lineWidth = Math.max(1, s * .12); c.strokeRect(x - s * .3, y - s * .6, s * 1.6, s * 1.1) },
   'M'(c, x, y, s) { c.strokeStyle = '#d9cff0'; c.lineWidth = Math.max(1, s * .12); c.strokeRect(x + s * .1, y + s * .1, s * .8, s * .8); c.fillStyle = '#d9cff0'; c.fillRect(x + s * .1, y + s * .45, s * .8, s * .1) },
 }
@@ -245,7 +244,7 @@ const NAMES = {
   'x': 'Spikes', 'X': 'Retractable spikes', 'v': 'Turret', 'b': 'Mower', 'y': 'Drone', 'o': 'Box',
   'k': 'Key', 'D': 'Locked door', '\\': 'Lever', '_': 'Pressure plate', '|': 'Force-field gate',
   'U': 'Water leak', 'h': 'Breakable hatch', 'w': 'Breakable wall', '$': 'Plastic', '#': 'Metal',
-  '4': 'Battery', '*': 'Powerup', 'P': 'Billboard', 'M': 'Vent',
+  '4': 'Battery', 'P': 'Billboard', 'M': 'Vent',
 }
 function nameOf(ch, prop) {
   prop = prop || {}
@@ -255,7 +254,7 @@ function nameOf(ch, prop) {
   return NAMES[ch]
 }
 // Robots and goals first, then what kills you, what opens things, how to get around, and what to pick up.
-const LEGEND_ORDER = ['T', 'G', 'S', 'E', 'B', 'M', 'b', 'y', 'v', 'x', 'X', 'U', 'k', 'D', '\\', '_', '|', 'H', ',', '-', '~', 'h', 'w', 'o', '$', '#', '4', '*', 'P']
+const LEGEND_ORDER = ['T', 'G', 'S', 'E', 'B', 'M', 'b', 'y', 'v', 'x', 'X', 'U', 'k', 'D', '\\', '_', '|', 'H', ',', '-', '~', 'h', 'w', 'o', '$', '#', '4', 'P']
 const CONTROLS = new Set(['\\', '_', 'k']), CONTROLLED = new Set(['|', 'X', 'v', 'D', '-', 'U', 'h', 'w'])
 
 let level = null
@@ -273,9 +272,11 @@ function parse(data) {
   const cells = []
   tiles.forEach((line, i) => { for (let j = 0; j < w; j++) {
     const ch = line[j]
-    if (ch === ' ' || ch === '0' || ch === '.') continue
+    // '*' is a perk station (EPA sensor station, S.C.F. comms tower): campaign only, a shared level never has one
+    if (ch === ' ' || ch === '0' || ch === '.' || ch === '*') continue
     const idx = i * w + j + 1   // the game's tile indices count from 1
-    cells.push({ch, i, j, prop: props[idx], trig: trig[idx]})
+    const lift = (props[idx] && props[idx].height) || 0   // keys and plates on shelves: Items:newItem in the game
+    cells.push({ch, i: i - lift, j, prop: props[idx], trig: trig[idx]})
   } })
   return {tiles, w, h, r0, r1, c0, c1, cells}
 }
@@ -401,12 +402,12 @@ function mapLoaded(data) {
   mapDone = true
   if (!data || !Array.isArray(data.tiles) || !data.tiles.length) return fail('Level not found', 'Nobody has played this one yet, or the link got cut short. Check that it ends in something like #13-223895754-8-u-i-25.')
   const t = levelId.split('-')
+  $('popup-title').textContent = 'WORLD ' + t[1] + ' - LEVEL ' + t[2]
   level = parse(data)
   level.mission = t[3]; level.theme = t[4]
   const name = data.name || 'Unnamed level'
   document.title = name + ' · Terraforming Earth'
   $('name').textContent = name
-  $('menu-entry').textContent = 'PLAY ' + name.toUpperCase()
   $('eyebrow').textContent = [MISSIONS[t[3]], THEMES[t[4]]].filter(Boolean).join(' · ') || 'Shared level'
   const meta = $('meta'); meta.textContent = ''
   const bits = [['Level', t[2]]]
