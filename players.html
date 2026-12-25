@@ -120,7 +120,8 @@ footer span{margin-right:auto}
 
     <section>
       <h2 class="sec">🏆 Fastest to suspend GERI</h2>
-      <p class="sub">Fewest days wins. A tie goes to the higher score: robots left × share of Earth terraformed. Each player's best run.</p>
+      <p class="sub">One list per difficulty: the lowest one a run was ever played on. Fewest days wins. A tie goes to the higher score: robots left × share of Earth terraformed. Each player's best run.</p>
+      <div class="tabs" id="modes" role="group" aria-label="Difficulty"></div>
       <div id="board"><p class="dots dim">Loading the leaderboard</p></div>
     </section>
 
@@ -224,26 +225,31 @@ function jsonp(params) {
   })
 }
 
-// Every run that suspended GERI. Party runs (the 16-day couch mode) report no score, so they don't rank.
+// The boards, as in the game (src/analytics/Leaderboards.lua there). A run without a difficulty counts as Normal.
+const MODES = {hardcore: 'Hardcore', normal: 'Normal', calm: 'Calm'}
+
+// Every run that suspended GERI. Party runs (the 16-day couch mode) have no terraformed value and don't rank; 0% is a real run.
 let runsP
 function allRuns() {
   runsP = runsP || jsonp('action=get_leaderboard').then(data => {
     const head = data[0]
     return data.slice(1).map(r => Object.fromEntries(head.map((k, i) => [k, r[i]])))
-      .filter(r => r.ending === 'suspended' && r.score > 0 && r.terraformed !== '')
+      .filter(r => r.ending === 'suspended' && r.terraformed !== '' && r.terraformed != null)
+      .map(r => ({...r, mode: MODES[r.minDifficulty] ? r.minDifficulty : 'normal'}))
       .sort((a, b) => a.day - b.day || b.score - a.score)
   })
   return runsP
 }
-function bestPerPlayer(runs) {
+function board(runs, mode) {
   const seen = new Set()
-  return runs.filter(r => !seen.has(r.username) && seen.add(r.username))
+  return runs.filter(r => r.mode === mode && !seen.has(r.username) && seen.add(r.username))
 }
 
 function runsTable(runs, opts = {}) {
   const table = el('table')
   table.innerHTML = '<thead><tr><th></th>' + (opts.player ? '<th>Player</th>' : '') +
-    '<th class="num">Days</th><th class="num">Score</th><th class="num hide-s">Robots</th><th class="num hide-s">Terraformed</th><th class="hide-s">When</th></tr></thead>'
+    '<th class="num">Days</th><th class="num">Score</th><th class="num hide-s">Robots</th><th class="num hide-s">Terraformed</th>' +
+    (opts.mode ? '<th>Difficulty</th>' : '') + '<th class="hide-s">When</th></tr></thead>'
   const tbody = el('tbody')
   runs.forEach((r, i) => {
     const tr = el('tr')
@@ -254,8 +260,9 @@ function runsTable(runs, opts = {}) {
       el('td', {className: 'num big', textContent: r.day}),
       el('td', {className: 'num', textContent: Number(r.score).toLocaleString('en')}),
       el('td', {className: 'num dim hide-s', textContent: Number(r.robots).toLocaleString('en')}),
-      el('td', {className: 'num dim hide-s', textContent: Math.round(r.terraformed * 100) + '%'}),
-      el('td', {className: 'dim hide-s', textContent: when(r.server_timestamp)}))
+      el('td', {className: 'num dim hide-s', textContent: Math.round(r.terraformed * 100) + '%'}))
+    if (opts.mode) tr.append(el('td', {className: 'dim', textContent: MODES[r.mode]}))
+    tr.append(el('td', {className: 'dim hide-s', textContent: when(r.server_timestamp)}))
     tbody.append(tr)
   })
   table.append(tbody)
@@ -284,13 +291,23 @@ function levelItem(row, me) {
 function fail(box, text) { box.textContent = ''; box.append(el('div', {className: 'empty'}, el('b', {textContent: 'Can\'t reach the server'}), text)) }
 
 // ---- the hall of fame ----
+function showBoard(runs, mode) {
+  $('modes').textContent = ''
+  for (const [m, label] of Object.entries(MODES)) {
+    const tab = el('button', {type: 'button', textContent: label, onclick: () => { showBoard(runs, m); $('modes').querySelector('[aria-pressed=true]').focus() }})
+    tab.setAttribute('aria-pressed', m === mode)
+    $('modes').append(tab)
+  }
+  const best = board(runs, mode)
+  $('board').textContent = ''
+  $('board').append(best.length ? runsTable(best, {player: true, medals: true})
+    : el('div', {className: 'empty'}, el('b', {textContent: 'No runs yet'}), 'Nobody has suspended GERI on ' + MODES[mode] + '.'))
+}
+
 function showAll() {
   document.title = 'Best operators · Terraforming Earth'
   $('all').hidden = false
-  allRuns().then(runs => {
-    $('board').textContent = ''
-    $('board').append(runsTable(bestPerPlayer(runs), {player: true, medals: true}))
-  }).catch(() => fail($('board'), 'Try again in a minute.'))
+  allRuns().then(runs => showBoard(runs, 'hardcore')).catch(() => fail($('board'), 'Try again in a minute.'))
 
   jsonp('action=get_levels').then(rows => {
     rows = (rows || []).filter(r => r.level_name)
@@ -343,13 +360,15 @@ function showOne(me) {
     const found = levels.filter(r => r.discoverer === me).length
     stats.append(stat(levels.length, 'levels upvoted'), stat(found, 'of them found by ' + me))
     if (rn.status === 'fulfilled') {
-      const best = bestPerPlayer(rn.value), rank = best.findIndex(r => r.username === me)
       const mine = rn.value.filter(r => r.username === me)
-      if (rank >= 0) {
-        stats.prepend(stat('#' + (rank + 1), 'best operators'), stat(best[rank].day + ' days', 'fastest GERI'))
+      if (mine.length) {
+        stats.prepend(...Object.keys(MODES).flatMap(mode => {
+          const best = board(rn.value, mode), rank = best.findIndex(r => r.username === me)
+          return rank < 0 ? [] : [stat('#' + (rank + 1), MODES[mode] + ', ' + best[rank].day + ' days')]
+        }))
         $('runs-sec').hidden = false
         $('runs').textContent = ''
-        $('runs').append(runsTable(mine))
+        $('runs').append(runsTable(mine, {mode: true}))
       }
     }
   })
